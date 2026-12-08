@@ -419,17 +419,18 @@
   }
 
   function spawnComicLaugh(x, y, big = false) {
+    if (comicTexts.length >= 4) return;
     const word = LAUGH_WORDS[Math.floor(Math.random() * LAUGH_WORDS.length)];
     comicTexts.push({
       text: word,
-      x: x + (Math.random() - 0.5) * 18,
-      y: y + (Math.random() - 0.5) * 10,
-      vx: -38 - Math.random() * 58,
-      vy: -56 - Math.random() * 52,
-      rot: -0.28 + Math.random() * 0.42,
-      size: (big ? 19 : 14) + Math.random() * 6,
-      life: 0.95 + Math.random() * 0.45,
-      maxLife: 1.4,
+      x: x - 14 - Math.random() * 18,
+      y: y - 6 + (comicTexts.length % 2 === 0 ? -12 : 10),
+      vx: -48 - Math.random() * 44,
+      vy: -52 - Math.random() * 38,
+      rot: -0.22 + Math.random() * 0.26,
+      size: (big ? 18 : 13.5) + Math.random() * 4,
+      life: 0.90 + Math.random() * 0.30,
+      maxLife: 1.2,
       color: Math.random() > 0.35 ? '#fff3a8' : '#ffd25a'
     });
   }
@@ -737,10 +738,10 @@
         x: drawFootX + (lx * sx * cosT - ly * sy * sinT),
         y: (footY - jumpY) + (lx * sx * sinT + ly * sy * cosT)
       });
-      laughTextAccum += dt * (laughBoost > 0.05 ? 4.2 : 1.75);
+      laughTextAccum += dt * (laughBoost > 0.05 ? 2.1 : 0.95);
       if (laughTextAccum >= 1) {
         laughTextAccum -= 1;
-        const mw = toWorld(mouthX - dw * 0.08, mouthY);
+        const mw = toWorld(mouthX - dw * 0.24, mouthY);
         spawnComicLaugh(mw.x, mw.y, laughBoost > 0.05);
       }
       tearAccum += dt * (laughBoost > 0.05 ? 4.6 : 1.6);
@@ -1257,8 +1258,8 @@
     const bx = px ?? heroBox.x;
     const by = py ?? heroBox.y;
     spawnBurst(bx, by, 32);
-    for (let i = 0; i < 3; i++) {
-      setTimeout(() => spawnComicLaugh(heroBox.x - heroBox.w * 0.25, heroBox.y - heroBox.h * 0.34, true), i * 110);
+    for (let i = 0; i < 2; i++) {
+      setTimeout(() => spawnComicLaugh(heroBox.x - heroBox.w * 0.42, heroBox.y - heroBox.h * 0.34, true), i * 180);
     }
     showBubble(QUOTES[quoteCursor % QUOTES.length]);
     quoteCursor++;
