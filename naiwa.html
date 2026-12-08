@@ -264,7 +264,18 @@
     img.src = url;
   }
 
-  // Load prioritized sequence smoothly while the 8s tree animation plays
+  let danceLoading = false;
+  function ensureDanceAssets() {
+    if (danceLoading) return;
+    danceLoading = true;
+    [0, 1].forEach(i => {
+      loadImg(ASSET_BASE + `dance_${i}.webp`, img => {
+        sheets.dance.imgs[i] = img;
+        sheets.dance.ready[i] = true;
+      });
+    });
+  }
+  // Load prioritized sequence smoothly while the 8s tree animation plays (dance is loaded on click)
   function preloadAssets() {
     loadImg(ASSET_BASE + 'walk.webp', img => { sheets.walk.img = img; sheets.walk.ready = true; });
     loadImg(ASSET_BASE + 'blink.webp', img => { sheets.blink.img = img; sheets.blink.ready = true; });
@@ -274,16 +285,8 @@
           sheets.laugh.imgs[i] = img;
           sheets.laugh.ready[i] = true;
         });
-      }, i * 260);
+      }, i * 320);
     });
-    setTimeout(() => {
-      [0, 1].forEach(i => {
-        loadImg(ASSET_BASE + `dance_${i}.webp`, img => {
-          sheets.dance.imgs[i] = img;
-          sheets.dance.ready[i] = true;
-        });
-      });
-    }, 1500);
   }
   preloadAssets();
 
@@ -519,6 +522,7 @@
 
   function startDance() {
     if (buildT < 8.0) startReplay(true);
+    ensureDanceAssets();
     stopOriginalLaugh();
     action = 'dance';
     actionT = 0;
