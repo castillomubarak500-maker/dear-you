@@ -756,7 +756,7 @@
     // Cute tilted red Santa hat ONLY during calm standing idle / walk_in so it never floats during head-grab / ROFL!
     if (isWalkingIn || action === 'idle') {
       const bob = isWalkingIn ? Math.abs(Math.sin(clock * 10)) * -3 : 0;
-      drawSantaHat(ox + dw * 0.44, oy + dh * 0.085 + bob, (dw / 150) * 0.85, 0.22 + Math.sin(clock * 3) * 0.03);
+      drawSantaHat(ox + dw * 0.455, oy + dh * 0.008 + bob, (dw / 155) * 0.72, 0.22 + Math.sin(clock * 3) * 0.03);
     }
 
     ctx.restore();
