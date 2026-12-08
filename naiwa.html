@@ -27,35 +27,30 @@
   #stage:active{cursor:grabbing}
   .topbar{
     position:fixed;top:0;left:0;right:0;z-index:10;
-    padding:calc(12px + env(safe-area-inset-top,0px)) 10px 8px;
-    display:flex;align-items:center;justify-content:space-between;gap:6px;
-    pointer-events:none;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 10px 6px;
+    display:flex;align-items:center;justify-content:space-between;gap:5px;
+    flex-wrap:wrap;pointer-events:none;
   }
-  .brand{
-    display:flex;align-items:center;gap:6px;pointer-events:auto;
-    background:rgba(14,14,32,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    border:1px solid var(--line);border-radius:999px;padding:3px 9px 3px 4px;
-    flex-shrink:0;
-  }
-  .brand-dot{
-    width:26px;height:26px;border-radius:50%;
-    background:radial-gradient(circle at 35% 28%, #fff4bf, #f2c230);
-    border:1.5px solid rgba(255,230,140,.75);
-    overflow:hidden;display:grid;place-items:center;flex-shrink:0;
-  }
-  .brand-dot img{width:100%;height:100%;object-fit:cover;transform:scale(1.12) translateY(1px)}
-  .brand span{font-size:12px;font-weight:700;letter-spacing:.2px;color:#fff7dc}
-  .top-btns{display:flex;gap:4px;pointer-events:auto;flex-wrap:nowrap}
+  .top-nav{display:flex;align-items:center;gap:4px;pointer-events:auto;flex-shrink:0}
+  .top-btns{display:flex;align-items:center;gap:4px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
   .chip{
-    border:1px solid var(--line);background:rgba(16,15,34,.66);
+    border:1px solid var(--line);background:rgba(16,15,34,.68);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    color:var(--ink);border-radius:999px;padding:6px 8px;font-size:11px;
-    cursor:pointer;display:inline-flex;align-items:center;gap:2px;
+    color:var(--ink);border-radius:999px;padding:6px 8px;font-size:11px;line-height:1.1;
+    cursor:pointer;display:inline-flex;align-items:center;gap:3px;
     transition:transform .12s ease,background .18s ease;
     text-decoration:none;white-space:nowrap;
   }
+  .chip-avatar{
+    width:17px;height:17px;border-radius:50%;overflow:hidden;
+    background:#f4c534;flex-shrink:0;display:inline-block;
+  }
+  .chip-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .chip.back-link{
+    background:rgba(255,255,255,.12);border-color:rgba(255,236,184,.42);color:#fff7e0;font-weight:700;padding:5px 9px 5px 6px;
+  }
   .chip.gold-link{
-    background:rgba(255,214,88,.18);border-color:rgba(255,214,88,.55);color:#ffeaa8;font-weight:700;
+    background:rgba(255,214,88,.20);border-color:rgba(255,214,88,.58);color:#ffeaa8;font-weight:700;
   }
   .chip:active{transform:scale(.95)}
   .chip[aria-pressed="true"]{background:rgba(255,212,71,.24);border-color:rgba(255,212,71,.62);color:#ffe999}
@@ -172,18 +167,15 @@
 <canvas id="stage" aria-label="奶蛙圣诞树互动画布，自动播放圣诞树建成动画与原版奶蛙捧腹大笑"></canvas>
 
 <header class="topbar">
-  <div class="brand">
-    <div class="brand-dot" aria-hidden="true">
-      <img src="data:image/webp;base64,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" alt="">
-    </div>
-    <span>奶蛙圣诞树</span>
+  <div class="top-nav">
+    <a id="back-tree-btn" class="chip back-link" href="./tree.html"><span class="chip-avatar" aria-hidden="true"><img src="data:image/webp;base64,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" alt=""></span>← 原始树</a>
+    <a id="full-site-btn" class="chip gold-link" href="./?v=3">完整版</a>
   </div>
   <div class="top-btns">
     <button id="replay-btn" class="chip">重播</button>
     <button id="sfx-btn" class="chip" aria-pressed="true" title="开关原版奶蛙笑声">笑声</button>
     <button id="music-btn" class="chip" aria-pressed="false" title="开关圣诞八音盒">音乐</button>
     <button id="clean-btn" class="chip">清屏</button>
-    <a class="chip gold-link" href="./?v=3">完整版</a>
   </div>
 </header>
 
