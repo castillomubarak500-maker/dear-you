@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="奶蛙圣诞树 · 3D 摸肚子奶蛙陪你点亮冬夜粒子圣诞树，戳一戳收获圣诞祝福！">
+<meta name="description" content="奶蛙圣诞树 · 观看粒子圣诞树从零点亮建成，3D 奶蛙捧腹大笑送祝福！">
 <title>奶蛙圣诞树 · 圣诞快乐</title>
 <style>
   :root{
     --gold:#ffe17d;
     --ink:#f8f3eb;
     --muted:#c9bed8;
-    --line:rgba(255,232,168,.20);
+    --line:rgba(255,232,168,.22);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{
     margin:0;width:100%;height:100%;overflow:hidden;
-    background:#0c1028;color:var(--ink);
+    background:#090d20;color:var(--ink);
     font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
     user-select:none;-webkit-user-select:none;
   }
@@ -27,29 +27,30 @@
   #stage:active{cursor:grabbing}
   .topbar{
     position:fixed;top:0;left:0;right:0;z-index:10;
-    padding:calc(12px + env(safe-area-inset-top,0px)) 14px 8px;
-    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px;
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
     pointer-events:none;
   }
   .brand{
-    display:flex;align-items:center;gap:8px;pointer-events:auto;
-    background:rgba(16,15,34,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 5px;
+    display:flex;align-items:center;gap:7px;pointer-events:auto;
+    background:rgba(14,14,32,.60);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;
+    flex-shrink:0;
   }
   .brand-dot{
-    width:28px;height:28px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, #fff4bf, #f2c230);
+    width:26px;height:26px;border-radius:50%;
+    background:radial-gradient(circle at 35% 28%, #fff4bf, #f2c230);
     border:1.5px solid rgba(255,230,140,.75);
     overflow:hidden;display:grid;place-items:center;flex-shrink:0;
   }
-  .brand-dot img{width:100%;height:100%;object-fit:cover;transform:scale(1.12) translateY(1px)}
-  .brand span{font-size:13px;font-weight:700;letter-spacing:.4px;color:#fff7dc}
-  .top-btns{display:flex;gap:6px;pointer-events:auto}
+  .brand-dot img{width:100%;height:100%;object-fit:cover;transform:scale(1.14) translateY(1px)}
+  .brand span{font-size:12.5px;font-weight:700;letter-spacing:.3px;color:#fff7dc}
+  .top-btns{display:flex;gap:5px;pointer-events:auto;flex-wrap:nowrap}
   .chip{
-    border:1px solid var(--line);background:rgba(18,16,36,.62);
+    border:1px solid var(--line);background:rgba(16,15,34,.64);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    color:var(--ink);border-radius:999px;padding:7px 11px;font-size:12px;
-    cursor:pointer;display:inline-flex;align-items:center;gap:4px;
+    color:var(--ink);border-radius:999px;padding:6px 9px;font-size:11.5px;
+    cursor:pointer;display:inline-flex;align-items:center;gap:3px;
     transition:transform .12s ease,background .18s ease;
     text-decoration:none;white-space:nowrap;
   }
@@ -59,9 +60,12 @@
   .chip:active{transform:scale(.95)}
   .chip[aria-pressed="true"]{background:rgba(255,212,71,.24);border-color:rgba(255,212,71,.62);color:#ffe999}
   .hero-copy{
-    position:fixed;left:18px;right:18px;top:calc(62px + env(safe-area-inset-top,0px));
+    position:fixed;left:18px;right:18px;top:calc(60px + env(safe-area-inset-top,0px));
     z-index:5;pointer-events:none;text-align:center;
+    opacity:0;transform:translateY(10px);
+    transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1);
   }
+  .hero-copy.visible{opacity:1;transform:translateY(0)}
   .hero-copy h1{
     margin:0;font-size:clamp(22px,6vw,34px);font-weight:800;letter-spacing:1.2px;
     background:linear-gradient(180deg,#fff9df 0%,#ffd86b 55%,#ffb547 100%);
@@ -72,6 +76,14 @@
     margin:6px auto 0;max-width:340px;font-size:13px;line-height:1.55;
     color:rgba(248,243,235,.88);text-shadow:0 1px 8px rgba(0,0,0,.55);
   }
+  .stage-badge{
+    position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));
+    transform:translateX(-50%);z-index:6;pointer-events:none;
+    font-size:12.5px;letter-spacing:1.2px;color:rgba(255,241,196,.88);
+    text-shadow:0 2px 10px rgba(0,0,0,.55);
+    opacity:0;transition:opacity .35s ease;white-space:nowrap;
+  }
+  .stage-badge.show{opacity:1}
   .bubble{
     position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));
     transform:translateX(-50%) translateY(8px);opacity:0;
@@ -86,21 +98,21 @@
   .dock{
     position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));
     transform:translateX(-50%);z-index:15;
-    display:flex;align-items:center;gap:6px;padding:6px 8px;
-    background:rgba(18,16,36,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    display:flex;align-items:center;gap:5px;padding:6px 7px;
+    background:rgba(16,15,34,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     border:1px solid var(--line);border-radius:16px;
     box-shadow:0 10px 30px rgba(0,0,0,.42);
-    max-width:calc(100vw - 20px);white-space:nowrap;
+    max-width:calc(100vw - 16px);white-space:nowrap;
   }
   .dock button{
     border:0;background:transparent;color:var(--ink);
-    padding:9px 12px;border-radius:11px;font-size:13px;font-weight:600;
+    padding:9px 11px;border-radius:11px;font-size:12.5px;font-weight:600;
     cursor:pointer;transition:background .15s ease,transform .12s ease;
   }
   .dock button:active{transform:scale(.95)}
   .dock button.primary{
-    background:linear-gradient(135deg,#ffe05c,#ffba3b);color:#3c220c;
-    box-shadow:0 3px 12px rgba(255,196,61,.35);
+    background:linear-gradient(135deg,#ffe261,#ffba3b);color:#3c220c;
+    box-shadow:0 3px 12px rgba(255,196,61,.38);font-weight:800;
   }
   .hint{
     position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));
@@ -141,7 +153,7 @@
   }
   .btn-save{background:linear-gradient(135deg,#ffe05c,#ffba3b);color:#3c220c}
   .btn-copy{background:rgba(255,255,255,.11);color:var(--ink);border:1px solid var(--line)!important}
-  body.clean .topbar,body.clean .dock,body.clean .hint{opacity:0;pointer-events:none;transition:opacity .25s ease}
+  body.clean .topbar,body.clean .dock,body.clean .hint,body.clean .stage-badge{opacity:0;pointer-events:none;transition:opacity .25s ease}
   .clean-exit{
     position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));
     z-index:20;display:none;background:rgba(18,16,34,.68);color:#fff;
@@ -151,7 +163,7 @@
 </style>
 </head>
 <body>
-<canvas id="stage" aria-label="奶蛙圣诞树互动画布，拖动旋转，点击奶蛙触发祝福"></canvas>
+<canvas id="stage" aria-label="奶蛙圣诞树互动画布，自动播放圣诞树建成动画，拖动旋转，点击奶蛙捧腹大笑"></canvas>
 
 <header class="topbar">
   <div class="brand">
@@ -161,22 +173,25 @@
     <span>奶蛙圣诞树</span>
   </div>
   <div class="top-btns">
+    <button id="replay-btn" class="chip">重播</button>
     <button id="music-btn" class="chip" aria-pressed="false">音乐</button>
     <button id="clean-btn" class="chip">清屏</button>
     <a class="chip gold-link" href="./?v=3">完整版</a>
   </div>
 </header>
 
-<div class="hero-copy">
+<div id="stage-badge" class="stage-badge" aria-live="polite"></div>
+
+<div id="hero-copy" class="hero-copy">
   <h1 id="title-text">奶蛙的冬日圣诞树</h1>
-  <p id="wish-text">圣诞快乐！戳一戳摸肚子的奶蛙，解锁今日份抽象好运与祝福</p>
+  <p id="wish-text">圣诞快乐！戳一戳捧腹大笑的奶蛙，接住今日份抽象好运</p>
 </div>
 
 <div id="bubble" class="bubble" role="status" aria-live="polite"></div>
-<div class="hint">单指拖动旋转圣诞树 · 戳一戳奶蛙弹祝福</div>
+<div id="hint" class="hint">正在点亮冬夜圣诞树 · 拖动可随时旋转视角</div>
 
 <nav class="dock" aria-label="互动控制">
-  <button id="poke-btn" class="primary">戳奶蛙</button>
+  <button id="poke-btn" class="primary">捧腹大笑</button>
   <button id="mood-btn">换表情</button>
   <button id="theme-cycle-btn">换配色</button>
   <button id="edit-btn">挂祝福</button>
@@ -215,7 +230,7 @@
   const ctx = canvas.getContext('2d');
   const $ = id => document.getElementById(id);
 
-  // Load exact 3D Naiwa transparent WebP sprite (embedded, 0 network requests)
+  // Embedded exact 3D Naiwa transparent WebP sprite (zero external request)
   const naiwaImg = new Image();
   let spriteReady = false;
   naiwaImg.onload = () => { spriteReady = true; };
@@ -223,46 +238,47 @@
 
   const THEMES = {
     gold: {
-      sky: ['#0b1026', '#18183a', '#2c1f3d'],
-      leaf: ['#7ef0a8', '#c6f9b8', '#ffe36e', '#fff7d1'],
+      sky: ['#090d20', '#161636', '#2a1d3b'],
+      leaf: ['#7ef0a8', '#c8faba', '#ffe46e', '#fff7d4'],
       ribbon: '#ffd86b',
       glow: '#ffcf54',
-      ground: 'rgba(255, 224, 130, 0.24)'
+      ground: 'rgba(255, 224, 130, 0.25)'
     },
     ice: {
-      sky: ['#071226', '#102447', '#1e365e'],
+      sky: ['#061022', '#0f2244', '#1d365e'],
       leaf: ['#a6e3ff', '#d6f4ff', '#ffe680', '#ffffff'],
       ribbon: '#b8e4ff',
       glow: '#88d4ff',
-      ground: 'rgba(154, 218, 255, 0.24)'
+      ground: 'rgba(154, 218, 255, 0.25)'
     },
     pink: {
-      sky: ['#140b24', '#27143a', '#3d1d48'],
+      sky: ['#120920', '#251238', '#3c1c48'],
       leaf: ['#ffb8dc', '#ffd8ec', '#ffe38c', '#fff4fa'],
       ribbon: '#ffb3d9',
       glow: '#ff99cc',
-      ground: 'rgba(255, 180, 220, 0.24)'
+      ground: 'rgba(255, 180, 220, 0.25)'
     }
   };
   const THEME_KEYS = ['gold', 'ice', 'pink'];
 
   const QUOTES = [
-    '摸着圆肚子祝你：圣诞快乐，吃好喝好不长胖！',
-    '眼神清澈，烦恼清零，平安夜只剩好运！',
-    '嘎嘎嘎！今年必须暴富、开心、万事顺意！',
-    '奶蛙已优雅就位，你的圣诞礼物正在派送中~',
+    '哈哈哈哈哈！圣诞树亮啦，祝你暴富又开心！',
+    '鹅鹅鹅~ 摸着圆肚子祝你吃好喝好不长胖！',
+    '嘎嘎嘎！烦恼全清零，平安夜只剩好运！',
+    'Duang~ 笑出八块腹肌（虽然现在只有一块圆的）！',
     '抽象归抽象，祝你圣诞快乐是真的！',
-    'Duang~ 摸一下奶蛙肚子，好运直接 +999！',
-    '点右上角「完整版」还能打开 3D 纸雕贺卡喔！'
+    '哈哈哈！摸一下奶蛙肚子，好运直接 +999！',
+    '点右上角「完整版」还能拆 3D 纸雕贺卡喔！'
   ];
-  const MOODS = ['classic', 'laugh', 'star', 'cool'];
-  const MOOD_LABELS = { classic: '经典摸肚', laugh: '魔性大笑', star: '星星眼', cool: '墨镜大佬' };
+  const LAUGH_WORDS = ['哈！', '哈哈！', '嘎嘎！', '哈哈哈', '鹅鹅鹅', 'Duang~', '噗哈哈'];
+  const MOODS = ['laugh', 'classic', 'star', 'cool'];
+  const MOOD_LABELS = { laugh: '捧腹大笑', classic: '经典摸肚', star: '星星眼', cool: '墨镜大佬' };
 
-  const STORAGE_KEY = 'naiwa-tree-v2';
+  const STORAGE_KEY = 'naiwa-tree-v3';
   const params = new URLSearchParams(location.search);
   let state = {
     title: '奶蛙的冬日圣诞树',
-    wish: '圣诞快乐！戳一戳摸肚子的奶蛙，解锁今日份抽象好运与祝福',
+    wish: '圣诞快乐！戳一戳捧腹大笑的奶蛙，接住今日份抽象好运',
     theme: 'gold'
   };
   try {
@@ -273,11 +289,46 @@
   if (params.get('w')) state.wish = params.get('w').slice(0, 100);
   if (params.get('theme') && THEMES[params.get('theme')]) state.theme = params.get('theme');
 
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeInOutCubic = t => {
+    t = clamp(t);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+  const easeOutBack = t => {
+    t = clamp(t);
+    const c1 = 1.9, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+  const easeOutBounce = t => {
+    t = clamp(t);
+    const n1 = 7.5625, d1 = 2.75;
+    if (t < 1 / d1) return n1 * t * t;
+    if (t < 2 / d1) return n1 * (t -= 1.5 / d1) * t + 0.75;
+    if (t < 2.5 / d1) return n1 * (t -= 2.25 / d1) * t + 0.9375;
+    return n1 * (t -= 2.625 / d1) * t + 0.984375;
+  };
+
   let W = 0, H = 0, DPR = 1;
-  let angle = 0, spinVel = 0.26, dragging = false, lastX = 0, dragMoved = false;
-  let clock = 0, lastTime = 0, moodIndex = 0;
+  let angle = 0, spinVel = 0.28, dragging = false, lastX = 0, dragMoved = false;
+  let clock = 0, lastTime = 0;
+  let moodIndex = 0; // default 'laugh' once Naiwa hops in!
+  let laughBoost = 0; // extra intense belly-laugh burst timer
   let bounce = 0, bounceVel = 0, bubbleTimer = 0, quoteCursor = 0;
   let heroBox = { x: 0, y: 0, w: 90, h: 170 }, topperBox = { x: 0, y: 0, r: 36 };
+
+  // Full 9.2s build timeline state
+  const BUILD_DONE = 9.2;
+  let buildT = 0;
+  let firedStarBurst = false;
+  let firedNaiwaLand = false;
+  let firedOrnPop = new Set();
+  let shockwaves = [];
+  let comicTexts = [];
+  let tearDrops = [];
+  let laughTextAccum = 0;
+  let tearAccum = 0;
+  let trailEmbers = [];
 
   function rng(seed) {
     let s = seed | 0;
@@ -285,40 +336,58 @@
   }
 
   const rand = rng(20261225);
+
+  // Subtle background twinkling stars
+  const bgStars = Array.from({ length: 85 }, () => ({
+    x: rand(), y: rand() * 0.72,
+    r: 0.6 + rand() * 1.6, phase: rand() * Math.PI * 2, speed: 1.2 + rand() * 2.5
+  }));
+
+  // 1900 3D tree particles with scattered galaxy origins for full layer-by-layer build animation
   const treePoints = [];
-  for (let i = 0; i < 1750; i++) {
-    const u = Math.pow(rand(), 0.78);
-    const tierWave = 0.74 + 0.26 * Math.abs(Math.sin(u * Math.PI * 8.5));
-    const maxR = (1 - u * 0.96) * 1.50 * tierWave;
-    const r = maxR * (0.34 + 0.66 * Math.sqrt(rand()));
+  for (let i = 0; i < 1900; i++) {
+    const u = Math.pow(rand(), 0.78); // 0=base, 1=crown
+    const tierWave = 0.72 + 0.28 * Math.abs(Math.sin(u * Math.PI * 8.5));
+    const maxR = (1 - u * 0.96) * 1.52 * tierWave;
+    const r = maxR * (0.30 + 0.70 * Math.sqrt(rand()));
     const a = rand() * Math.PI * 2;
+    const swirlA = a + (2.4 + rand() * 3.0) * (rand() > 0.2 ? 1 : -1);
+    const scatterR = 2.4 + rand() * 3.4;
+    const startT = 2.95 + u * 1.85 + rand() * 0.55;
     treePoints.push({
-      x: Math.cos(a) * r,
-      z: Math.sin(a) * r,
-      y: u * 3.88,
-      size: 1.1 + rand() * 2.4,
+      tx: Math.cos(a) * r,
+      tz: Math.sin(a) * r,
+      ty: u * 3.92,
+      sx: Math.cos(swirlA) * scatterR,
+      sz: Math.sin(swirlA) * scatterR,
+      sy: u * 3.2 + (rand() - 0.35) * 2.4,
+      u, startT, dur: 0.95 + rand() * 0.55,
+      size: 1.05 + rand() * 2.45,
       phase: rand() * Math.PI * 2,
       ci: Math.floor(rand() * 4),
-      bright: rand() > 0.85
+      bright: rand() > 0.84
     });
   }
 
+  // Spiral light ribbon points
   const ribbonPts = [];
-  for (let i = 0; i < 250; i++) {
-    const u = i / 249;
-    const r = (1 - u * 0.94) * 1.55 + 0.04;
-    const a = u * Math.PI * 2 * 4.5;
-    ribbonPts.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, y: 0.12 + u * 3.64 });
+  for (let i = 0; i < 280; i++) {
+    const u = i / 279;
+    const r = (1 - u * 0.94) * 1.56 + 0.04;
+    const a = u * Math.PI * 2 * 4.6;
+    ribbonPts.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, y: 0.10 + u * 3.68, u });
   }
 
-  // Hanging 3D ornaments: mix of REAL mini 3D Naiwa sprites and glowing baubles!
+  // 10 hanging 3D ornaments (alternating REAL mini 3D Naiwa sprites & glowing baubles)
   const miniOrnaments = [];
   for (let i = 0; i < 10; i++) {
-    const u = 0.15 + (i / 9) * 0.67;
-    const r = (1 - u * 0.92) * 1.46;
+    const u = 0.14 + (i / 9) * 0.69;
+    const r = (1 - u * 0.92) * 1.48;
     const a = i * 2.39996;
     miniOrnaments.push({
-      x: Math.cos(a) * r, z: Math.sin(a) * r, y: u * 3.72,
+      idx: i,
+      x: Math.cos(a) * r, z: Math.sin(a) * r, y: u * 3.74,
+      popT: 5.55 + i * 0.14,
       kind: i % 2 === 0 ? 'naiwa' : 'bauble',
       color: ['#ff5e5b', '#ffd84d', '#7ae5ff', '#ff9ad5'][i % 4],
       sway: rand() * Math.PI * 2
@@ -327,21 +396,74 @@
 
   const snowflakes = Array.from({ length: 120 }, () => ({
     x: rand(), y: rand(), r: 1 + rand() * 2.8,
-    vy: 0.026 + rand() * 0.052, vx: (rand() - 0.5) * 0.015,
-    phase: rand() * Math.PI * 2, alpha: 0.35 + rand() * 0.62
+    vy: 0.025 + rand() * 0.050, vx: (rand() - 0.5) * 0.014,
+    phase: rand() * Math.PI * 2, alpha: 0.32 + rand() * 0.62
   }));
 
   const bursts = [];
-  function spawnBurst(x, y, count = 28) {
+  function spawnBurst(x, y, count = 28, palette = ['#ffe359', '#ff6b6b', '#a8e890', '#ffffff', '#ffb8e0']) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const sp = 75 + Math.random() * 230;
+      const sp = 70 + Math.random() * 240;
       bursts.push({
-        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80,
-        life: 0.7 + Math.random() * 0.6, maxLife: 1.3,
-        size: 3 + Math.random() * 4.5,
-        color: ['#ffe359', '#ff6b6b', '#a8e890', '#ffffff', '#ffb8e0'][i % 5]
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 85,
+        life: 0.65 + Math.random() * 0.65, maxLife: 1.3,
+        size: 2.6 + Math.random() * 4.5,
+        color: palette[i % palette.length]
       });
+    }
+  }
+
+  function spawnShockwave(x, y, maxR, color = '#ffe899') {
+    shockwaves.push({ x, y, r: 4, maxR, life: 0.85, maxLife: 0.85, color });
+  }
+
+  function spawnComicLaugh(x, y, big = false) {
+    const word = LAUGH_WORDS[Math.floor(Math.random() * LAUGH_WORDS.length)];
+    comicTexts.push({
+      text: word,
+      x: x + (Math.random() - 0.5) * 18,
+      y: y + (Math.random() - 0.5) * 10,
+      vx: -38 - Math.random() * 58,
+      vy: -56 - Math.random() * 52,
+      rot: -0.28 + Math.random() * 0.42,
+      size: (big ? 19 : 14) + Math.random() * 6,
+      life: 0.95 + Math.random() * 0.45,
+      maxLife: 1.4,
+      color: Math.random() > 0.35 ? '#fff3a8' : '#ffd25a'
+    });
+  }
+
+  function spawnTear(x, y) {
+    tearDrops.push({
+      x, y,
+      vx: 36 + Math.random() * 48,
+      vy: -42 - Math.random() * 32,
+      size: 3.4 + Math.random() * 2.2,
+      life: 0.55 + Math.random() * 0.25,
+      maxLife: 0.8
+    });
+  }
+
+  function startReplay(instant = false) {
+    buildT = instant ? BUILD_DONE : 0;
+    firedStarBurst = instant;
+    firedNaiwaLand = instant;
+    firedOrnPop = new Set(instant ? miniOrnaments.map(o => o.idx) : []);
+    shockwaves = [];
+    trailEmbers = [];
+    comicTexts = [];
+    tearDrops = [];
+    moodIndex = 0; // 'laugh'
+    laughBoost = instant ? 1.5 : 0;
+    spinVel = instant ? 0.26 : 0.72;
+    $('hero-copy').classList.toggle('visible', instant);
+    $('bubble').classList.remove('show');
+    if (instant) {
+      $('stage-badge').classList.remove('show');
+      $('hint').textContent = '单指拖动旋转圣诞树 · 戳一戳奶蛙捧腹大笑';
+    } else {
+      $('hint').textContent = '正在观看圣诞树完整建成动画 · 拖动可随时旋转视角';
     }
   }
 
@@ -374,27 +496,24 @@
     ctx.rotate(tilt);
     ctx.scale(scale, scale);
 
-    // Rich 3D velvet red cone
     const cone = ctx.createLinearGradient(-18, -28, 22, 6);
-    cone.addColorStop(0, '#ff5c4d');
-    cone.addColorStop(0.5, '#d62b24');
+    cone.addColorStop(0, '#ff5e4f');
+    cone.addColorStop(0.52, '#d62b24');
     cone.addColorStop(1, '#8c1614');
     ctx.fillStyle = cone;
     ctx.beginPath();
     ctx.moveTo(-22, 4);
-    ctx.bezierCurveTo(-18, -20, 4, -34, 24, -18);
-    ctx.bezierCurveTo(28, -12, 26, -4, 22, -6);
+    ctx.bezierCurveTo(-18, -22, 6, -34, 24, -18);
+    ctx.bezierCurveTo(29, -12, 26, -3, 21, -6);
     ctx.bezierCurveTo(14, -12, 16, -2, 21, 4);
     ctx.closePath();
     ctx.fill();
 
-    // Soft cast shadow under brim
     ctx.fillStyle = 'rgba(85, 22, 12, 0.26)';
     ctx.beginPath();
     ctx.ellipse(0, 7, 23, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Fluffy white brim
     const brim = ctx.createLinearGradient(0, -3, 0, 9);
     brim.addColorStop(0, '#ffffff');
     brim.addColorStop(1, '#e6e0d6');
@@ -403,72 +522,120 @@
     ctx.roundRect(-24, -2, 48, 10.5, 5.5);
     ctx.fill();
 
-    // Fluffy pom-pom
     const pom = ctx.createRadialGradient(25, -13, 1, 26, -11, 8);
     pom.addColorStop(0, '#ffffff');
     pom.addColorStop(1, '#ded7cc');
     ctx.fillStyle = pom;
     ctx.beginPath();
-    ctx.arc(26, -11, 7.2, 0, Math.PI * 2);
+    ctx.arc(26, -11, 7.4, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
   }
 
-  function drawHeroNaiwa(footX, footY, targetH, mood, squash) {
-    if (!spriteReady) return;
+  function drawHeroNaiwa(footX, footY, targetH, mood, squash, enterP, dt) {
+    if (!spriteReady || enterP <= 0) return;
     const aspect = naiwaImg.naturalWidth / naiwaImg.naturalHeight;
     const dw = targetH * aspect;
     const dh = targetH;
 
-    // Subtle belly-breathing + spring squash & stretch anchored at feet
+    // Dramatic hop-in entrance from right
+    const slideOffset = (1 - easeOutCubic(enterP)) * Math.max(95, dw * 1.15);
+    const hopArc = Math.sin(clamp(enterP) * Math.PI) * 58 * (1 - clamp(enterP) * 0.25);
+    const drawFootX = footX + slideOffset;
+    const isLaughing = mood === 'laugh' && enterP >= 0.92;
+    const intensity = isLaughing ? (1 + clamp(laughBoost, 0, 1.4) * 0.65) : 0;
+
+    // Belly-laugh rhythmic oscillations ("HA-HA-HA-HA!")
+    const fastHa = Math.sin(clock * 19.5);      // rapid diaphragm chuckle
+    const slowRock = Math.sin(clock * 5.2);     // body throwing head back wave
+    const laughHop = isLaughing ? Math.max(0, Math.sin(clock * 11.5)) * 7.5 * intensity : 0;
     const breath = Math.sin(clock * 2.5) * 0.015;
-    const sx = 1 + squash * 0.14 + breath;
-    const sy = 1 - squash * 0.11 - breath * 0.7;
-    const jumpY = Math.max(0, squash) * 16;
-    const laughTilt = mood === 'laugh' ? Math.sin(clock * 19) * 0.045 : Math.sin(clock * 1.5) * 0.018;
+
+    const sx = 1 + squash * 0.14 + breath + (isLaughing ? fastHa * 0.035 * intensity : 0);
+    const sy = 1 - squash * 0.11 - breath * 0.7 - (isLaughing ? fastHa * 0.032 * intensity : 0);
+    const jumpY = Math.max(0, squash) * 16 + hopArc + laughHop;
+    const baseTilt = isLaughing
+      ? (0.085 + 0.055 * slowRock + 0.035 * fastHa) * Math.min(1.35, intensity) // throws head BACK (clockwise since facing left!)
+      : Math.sin(clock * 1.5) * 0.016;
 
     // Ground contact shadow
     ctx.save();
-    const shScale = Math.max(0.65, 1 - jumpY * 0.012);
-    const sh = ctx.createRadialGradient(footX, footY + 2, 2, footX, footY + 2, dw * 0.56 * shScale);
+    const shScale = Math.max(0.55, 1 - jumpY * 0.009) * Math.min(1, enterP * 1.5);
+    const sh = ctx.createRadialGradient(drawFootX, footY + 2, 2, drawFootX, footY + 2, dw * 0.58 * shScale);
     sh.addColorStop(0, 'rgba(6, 8, 22, 0.58)');
     sh.addColorStop(1, 'rgba(6, 8, 22, 0)');
     ctx.fillStyle = sh;
     ctx.beginPath();
-    ctx.ellipse(footX, footY + 2, dw * 0.56 * shScale, dw * 0.14 * shScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(drawFootX, footY + 2, dw * 0.58 * shScale, dw * 0.14 * shScale, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // Warm festive rim aura behind 3D Naiwa
+    // Warm golden backlight aura behind 3D Naiwa
     ctx.save();
-    const aura = ctx.createRadialGradient(footX, footY - dh * 0.48, dw * 0.1, footX, footY - dh * 0.48, dh * 0.62);
-    aura.addColorStop(0, 'rgba(255, 224, 108, 0.30)');
+    ctx.globalAlpha = Math.min(1, enterP * 1.4);
+    const aura = ctx.createRadialGradient(drawFootX, footY - dh * 0.48 - jumpY, dw * 0.1, drawFootX, footY - dh * 0.48 - jumpY, dh * 0.64);
+    aura.addColorStop(0, isLaughing ? 'rgba(255, 226, 102, 0.38)' : 'rgba(255, 224, 108, 0.28)');
     aura.addColorStop(1, 'rgba(255, 224, 108, 0)');
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(footX, footY - dh * 0.48, dh * 0.62, 0, Math.PI * 2);
+    ctx.arc(drawFootX, footY - dh * 0.48 - jumpY, dh * 0.64, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
+    // Horizontal strip deformation function (for authentic belly-heaving DUANG DUANG laugh!)
+    const deform = (normY) => {
+      if (!isLaughing) return { dx: 0, extraW: 0, dy: 0 };
+      // Head/neck (normY 0..0.30) throws backward to the RIGHT (+dx)
+      const headFactor = Math.pow(Math.max(0, 1 - normY / 0.34), 1.6);
+      const headBack = headFactor * dw * (0.095 + 0.055 * slowRock + 0.03 * fastHa) * intensity;
+      // Big round belly & clasping hands (centered around normY=0.52) heave outward & jiggle!
+      const bellyBell = Math.exp(-Math.pow((normY - 0.52) / 0.19, 2));
+      const bellyHeave = bellyBell * (0.55 + 0.45 * Math.sin(clock * 20.5 - normY * 4.5));
+      const bellyPushLeft = -bellyBell * dw * (0.045 + 0.035 * fastHa) * intensity;
+      const extraW = bellyHeave * dw * 0.145 * intensity;
+      const dy = bellyBell * Math.sin(clock * 19.5) * dh * 0.012 * intensity;
+      return { dx: headBack + bellyPushLeft, extraW, dy };
+    };
+
     ctx.save();
-    ctx.translate(footX, footY - jumpY);
-    ctx.rotate(laughTilt);
+    ctx.globalAlpha = Math.min(1, enterP * 1.8);
+    ctx.translate(drawFootX, footY - jumpY);
+    ctx.rotate(baseTilt);
     ctx.scale(sx, sy);
 
-    // Draw exact 3D Naiwa cutout anchored at bottom center
     const ox = -dw * 0.5, oy = -dh;
-    ctx.drawImage(naiwaImg, ox, oy, dw, dh);
+    const sw = naiwaImg.naturalWidth, shImg = naiwaImg.naturalHeight;
 
-    // Calibrated normalized anchor points matching the exact cutout
-    const eyeX = ox + dw * 0.415;
-    const eyeY = oy + dh * 0.070;
-    const farEyeX = ox + dw * 0.268;
-    const farEyeY = oy + dh * 0.072;
-    const mouthX = ox + dw * 0.295;
-    const mouthY = oy + dh * 0.116;
+    if (isLaughing) {
+      // 22 overlapping horizontal strips -> smooth jelly belly jiggle with zero seams!
+      const N = 22;
+      for (let i = 0; i < N; i++) {
+        const ny0 = i / N, ny1 = (i + 1) / N, mid = (ny0 + ny1) * 0.5;
+        const d = deform(mid);
+        const srcY = ny0 * shImg;
+        const srcH = (ny1 - ny0) * shImg;
+        const dstY = oy + ny0 * dh + d.dy;
+        const dstH = (ny1 - ny0) * dh + 0.85;
+        const dstW = dw + d.extraW;
+        const dstX = ox - d.extraW * 0.58 + d.dx; // expand more toward front belly (left!)
+        ctx.drawImage(naiwaImg, 0, srcY, sw, srcH, dstX, dstY, dstW, dstH);
+      }
+    } else {
+      ctx.drawImage(naiwaImg, ox, oy, dw, dh);
+    }
 
-    // Periodic natural blink in classic mode
+    // Track exact head/eye/mouth positions through the same deform()!
+    const dEye = deform(0.070);
+    const dMouth = deform(0.116);
+    const dHat = deform(0.016);
+    const eyeX = ox + dw * 0.415 + dEye.dx;
+    const eyeY = oy + dh * 0.070 + dEye.dy;
+    const farEyeX = ox + dw * 0.268 + dEye.dx;
+    const farEyeY = oy + dh * 0.072 + dEye.dy;
+    const mouthX = ox + dw * 0.292 + dMouth.dx;
+    const mouthY = oy + dh * 0.116 + dMouth.dy;
+
     const isBlink = mood === 'classic' && Math.sin(clock * 1.45) > 0.985;
     if (isBlink) {
       ctx.fillStyle = '#f8cb3c';
@@ -483,23 +650,105 @@
       ctx.stroke();
     }
 
-    if (mood === 'laugh') {
-      // Goofy wide laughing mouth overlay right over the slit mouth
-      ctx.fillStyle = '#9e2226';
-      ctx.strokeStyle = '#4f220e';
-      ctx.lineWidth = Math.max(1.2, dw * 0.012);
+    if (isLaughing) {
+      // 1) Happy tightly-squinted crescent laughing eye (^ / >) covering the deadpan pupil
+      ctx.fillStyle = '#f9cc3b';
       ctx.beginPath();
-      ctx.ellipse(mouthX + dw * 0.015, mouthY + dh * 0.010, dw * 0.075, dh * 0.022 + Math.abs(Math.sin(clock * 22)) * dh * 0.008, -0.08, 0, Math.PI * 2);
+      ctx.ellipse(eyeX, eyeY, dw * 0.072, dh * 0.034, -0.05, 0, Math.PI * 2);
+      ctx.ellipse(farEyeX, farEyeY, dw * 0.036, dh * 0.028, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#4f320a';
+      ctx.lineWidth = Math.max(2.1, dw * 0.024);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      // Main eye joyful curved squint (like ">")
+      ctx.beginPath();
+      ctx.moveTo(eyeX - dw * 0.050, eyeY + dh * 0.008);
+      ctx.quadraticCurveTo(eyeX + dw * 0.005, eyeY - dh * 0.022, eyeX + dw * 0.052, eyeY + dh * 0.006);
+      ctx.stroke();
+      // Far eye tiny squint tick
+      ctx.beginPath();
+      ctx.moveTo(farEyeX - dw * 0.018, farEyeY + dh * 0.005);
+      ctx.quadraticCurveTo(farEyeX, farEyeY - dh * 0.012, farEyeX + dw * 0.020, farEyeY + dh * 0.005);
+      ctx.stroke();
+
+      // 2) Cute shiny blue-white laugh tear pool at corner of eye
+      ctx.fillStyle = 'rgba(150, 232, 255, 0.92)';
+      ctx.beginPath();
+      ctx.ellipse(eyeX + dw * 0.058, eyeY + dh * 0.010, dw * 0.024, dh * 0.010, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3) BIG wide-open shaking HAHAHA laughing mouth with tongue!
+      const openAmp = (0.028 + Math.abs(fastHa) * 0.016) * Math.min(1.25, intensity);
+      ctx.fillStyle = '#991b22';
+      ctx.strokeStyle = '#4a1d0c';
+      ctx.lineWidth = Math.max(1.5, dw * 0.015);
+      ctx.beginPath();
+      ctx.moveTo(mouthX - dw * 0.088, mouthY - dh * 0.004);
+      ctx.quadraticCurveTo(mouthX + dw * 0.02, mouthY - dh * 0.015, mouthX + dw * 0.118, mouthY + dh * 0.002);
+      ctx.bezierCurveTo(
+        mouthX + dw * 0.105, mouthY + dh * openAmp * 1.45,
+        mouthX - dw * 0.068, mouthY + dh * openAmp * 1.40,
+        mouthX - dw * 0.088, mouthY - dh * 0.004
+      );
+      ctx.closePath();
       ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#ff8596';
+
+      // Tiny bright upper teeth arc
+      ctx.fillStyle = '#fffaf0';
       ctx.beginPath();
-      ctx.ellipse(mouthX + dw * 0.012, mouthY + dh * 0.020, dw * 0.040, dh * 0.009, 0, 0, Math.PI * 2);
+      ctx.ellipse(mouthX + dw * 0.012, mouthY + dh * 0.001, dw * 0.068, dh * 0.0055, 0.04, 0, Math.PI * 2);
       ctx.fill();
-      // Rosy laugh cheek
-      ctx.fillStyle = 'rgba(255, 110, 95, 0.36)';
+
+      // Bouncing pink tongue inside mouth
+      ctx.fillStyle = '#ff7d95';
       ctx.beginPath();
-      ctx.ellipse(eyeX + dw * 0.05, eyeY + dh * 0.045, dw * 0.055, dh * 0.016, 0, 0, Math.PI * 2);
+      ctx.ellipse(mouthX + dw * 0.012, mouthY + dh * openAmp * 0.88, dw * 0.052, dh * openAmp * 0.42, 0.04, 0, Math.PI * 2);
       ctx.fill();
+
+      // Rosy warm blush on cheek
+      ctx.fillStyle = 'rgba(255, 102, 88, 0.44)';
+      ctx.beginPath();
+      ctx.ellipse(eyeX + dw * 0.072, eyeY + dh * 0.046, dw * 0.068, dh * 0.020, 0.06, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Comic shake/motion lines beside head & belly!
+      ctx.strokeStyle = 'rgba(255, 244, 180, 0.68)';
+      ctx.lineWidth = 1.6;
+      const jitter = fastHa > 0 ? 1 : -1;
+      // Near belly (left side) emphasizing belly-jiggle
+      ctx.beginPath();
+      ctx.arc(ox - dw * 0.07, oy + dh * 0.50, dw * 0.10, Math.PI * 0.78, Math.PI * 1.22);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ox + dw * 1.04, oy + dh * 0.50, dw * 0.10, -Math.PI * 0.22, Math.PI * 0.22);
+      ctx.stroke();
+      // Near top-right back of head
+      ctx.beginPath();
+      ctx.moveTo(ox + dw * 0.72 + dHat.dx, oy + dh * 0.06 + jitter * 2);
+      ctx.lineTo(ox + dw * 0.84 + dHat.dx, oy + dh * 0.03 + jitter * 2);
+      ctx.moveTo(ox + dw * 0.75 + dHat.dx, oy + dh * 0.11 - jitter * 2);
+      ctx.lineTo(ox + dw * 0.88 + dHat.dx, oy + dh * 0.10 - jitter * 2);
+      ctx.stroke();
+
+      // Emit floating comic "哈!" / "哈哈!" / "嘎嘎!" texts & sparkling laugh tears in world space
+      const cosT = Math.cos(baseTilt), sinT = Math.sin(baseTilt);
+      const toWorld = (lx, ly) => ({
+        x: drawFootX + (lx * sx * cosT - ly * sy * sinT),
+        y: (footY - jumpY) + (lx * sx * sinT + ly * sy * cosT)
+      });
+      laughTextAccum += dt * (laughBoost > 0.05 ? 4.2 : 1.75);
+      if (laughTextAccum >= 1) {
+        laughTextAccum -= 1;
+        const mw = toWorld(mouthX - dw * 0.08, mouthY);
+        spawnComicLaugh(mw.x, mw.y, laughBoost > 0.05);
+      }
+      tearAccum += dt * (laughBoost > 0.05 ? 4.6 : 1.6);
+      if (tearAccum >= 1) {
+        tearAccum -= 1;
+        const tw = toWorld(eyeX + dw * 0.06, eyeY + dh * 0.008);
+        spawnTear(tw.x, tw.y);
+      }
     } else if (mood === 'star') {
       ctx.save();
       ctx.fillStyle = '#fff59d';
@@ -510,7 +759,6 @@
       ctx.fill();
       ctx.restore();
     } else if (mood === 'cool') {
-      // Sleek dark meme sunglasses across both 3/4-profile eyes
       ctx.save();
       ctx.fillStyle = '#14151c';
       ctx.strokeStyle = '#3b3e4f';
@@ -519,7 +767,6 @@
       ctx.roundRect(farEyeX - dw * 0.032, farEyeY - dh * 0.018, dw * 0.095, dh * 0.034, 3);
       ctx.roundRect(eyeX - dw * 0.075, eyeY - dh * 0.020, dw * 0.155, dh * 0.038, 4);
       ctx.fill(); ctx.stroke();
-      // Bridge & temple
       ctx.strokeStyle = '#14151c';
       ctx.lineWidth = Math.max(2, dw * 0.02);
       ctx.beginPath();
@@ -528,7 +775,6 @@
       ctx.moveTo(eyeX + dw * 0.07, eyeY - dh * 0.006);
       ctx.lineTo(ox + dw * 0.65, oy + dh * 0.068);
       ctx.stroke();
-      // White glare slash
       ctx.strokeStyle = 'rgba(255,255,255,0.65)';
       ctx.lineWidth = Math.max(1.4, dw * 0.013);
       ctx.beginPath();
@@ -538,21 +784,25 @@
       ctx.restore();
     }
 
-    // Tilted 3D velvety Santa hat on top of the small domed yellow head
-    const hatX = ox + dw * 0.46;
-    const hatY = oy + dh * 0.024;
-    const hatScale = (dw / 98) * 0.92;
-    const hatTilt = 0.28 + Math.sin(clock * 3.2) * 0.03 - bounce * 0.14;
+    // Perched 3D velvety red Santa hat (flopping playfully during belly-laugh!)
+    const hatX = ox + dw * 0.47 + dHat.dx;
+    const hatY = oy + dh * 0.006 + dHat.dy;
+    const hatScale = (dw / 104) * 0.88;
+    const hatTilt = 0.25 + Math.sin(clock * 3.2) * 0.03 - bounce * 0.14 + (isLaughing ? 0.18 * fastHa + 0.12 * slowRock : 0);
     drawSantaHat(hatX, hatY, hatScale, hatTilt);
 
     ctx.restore();
-
-    heroBox = { x: footX, y: footY - dh * 0.5, w: dw, h: dh };
+    heroBox = { x: drawFootX, y: footY - dh * 0.5, w: dw, h: dh };
   }
 
-  function drawGiftBox(x, y, s, bodyCol, ribCol) {
+  function drawGiftBox(x, y, s, bodyCol, ribCol, dropP) {
+    if (dropP <= 0) return;
+    const by = easeOutBounce(dropP);
+    const yOff = (1 - by) * -90;
+    const sc = Math.min(1, dropP * 2.4);
     ctx.save();
-    ctx.translate(x, y);
+    ctx.translate(x, y + yOff);
+    ctx.scale(sc, sc);
     ctx.fillStyle = bodyCol;
     ctx.strokeStyle = 'rgba(30,15,20,.55)';
     ctx.lineWidth = 1.4;
@@ -562,20 +812,50 @@
     ctx.fillStyle = ribCol;
     ctx.fillRect(-s * 0.11, -s * 0.45, s * 0.22, s * 0.9);
     ctx.fillRect(-s / 2, -s * 0.11, s, s * 0.22);
+    // Cute ribbon bow on top
+    ctx.strokeStyle = ribCol;
+    ctx.lineWidth = Math.max(1.8, s * 0.09);
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.16, -s * 0.54, s * 0.16, s * 0.09, 0.4, 0, Math.PI * 2);
+    ctx.ellipse(s * 0.16, -s * 0.54, s * 0.16, s * 0.09, -0.4, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
+  }
+
+  function updateStageCaption(t) {
+    const el = $('stage-badge');
+    let msg = '';
+    if (t < 1.25) msg = '✨ 召唤第一缕冬夜星光…';
+    else if (t < 3.15) msg = '🌟 星光螺旋攀升中…';
+    else if (t < 5.55) msg = '🎄 粒子星尘正在聚拢成树…';
+    else if (t < 7.05) msg = '🎀 缠绕光带与奶蛙挂件…';
+    else if (t < 7.95) msg = '⭐ 点亮树顶金星！';
+    else msg = '';
+    if (msg) {
+      if (el.textContent !== msg) el.textContent = msg;
+      el.classList.add('show');
+    } else {
+      el.classList.remove('show');
+    }
   }
 
   function frame(ts) {
     const dt = Math.min((ts - (lastTime || ts)) / 1000, 0.05);
     lastTime = ts;
     clock += dt;
+    if (buildT < BUILD_DONE + 2) buildT += dt;
+    if (laughBoost > 0) laughBoost = Math.max(0, laughBoost - dt);
+
     if (!dragging) {
+      const targetSpin = buildT < 6.0 ? 0.52 : 0.26;
       angle += spinVel * dt;
-      spinVel += (0.26 - spinVel) * Math.min(1, dt * 2.2);
+      spinVel += (targetSpin - spinVel) * Math.min(1, dt * 1.8);
     }
     const force = -155 * bounce - 10.5 * bounceVel;
     bounceVel += force * dt;
     bounce += bounceVel * dt;
+
+    updateStageCaption(buildT);
 
     const theme = THEMES[state.theme] || THEMES.gold;
     const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -585,25 +865,21 @@
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
+    // Twinkling background sky stars
+    ctx.fillStyle = '#fff9e8';
+    for (const st of bgStars) {
+      ctx.globalAlpha = 0.20 + 0.55 * (0.5 + 0.5 * Math.sin(clock * st.speed + st.phase));
+      ctx.beginPath();
+      ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
     const treeH = Math.min(H * 0.52, W * 0.94, 445);
     const unit = treeH / 3.92;
     const isNarrow = W < 540;
     const cx = isNarrow ? W * 0.44 : W * 0.47;
     const baseY = H * 0.785;
-
-    const bgGlow = ctx.createRadialGradient(cx, baseY - treeH * 0.46, 10, cx, baseY - treeH * 0.46, treeH * 0.95);
-    bgGlow.addColorStop(0, theme.ground);
-    bgGlow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = bgGlow;
-    ctx.fillRect(0, 0, W, H);
-
-    // Snow ground ellipse
-    ctx.save();
-    ctx.fillStyle = 'rgba(236, 243, 255, 0.13)';
-    ctx.beginPath();
-    ctx.ellipse(W * 0.5, baseY + 12, Math.max(unit * 2.35, W * 0.36), unit * 0.38, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
 
     const cos = Math.cos(angle), sin = Math.sin(angle);
     const project = (x, y, z) => {
@@ -613,16 +889,119 @@
       return { x: cx + rx * unit * depth, y: baseY - (y + rz * 0.08) * unit * depth, z: rz, d: depth };
     };
 
-    const drawRibbon = (front) => {
+    // STAGE 1 (0.0 -> 1.2s): Falling golden spark igniting the snowy floor halo
+    const dropSparkP = clamp(buildT / 0.95);
+    if (buildT < 1.05) {
+      const sy = -20 + easeInOutCubic(dropSparkP) * (baseY + 20);
+      const grad = ctx.createRadialGradient(cx, sy, 1, cx, sy, 22);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.4, '#ffe27a');
+      grad.addColorStop(1, 'rgba(255,210,80,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, sy, 22, 0, Math.PI * 2);
+      ctx.fill();
+      // Falling streak
+      ctx.strokeStyle = 'rgba(255,232,140,0.65)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, sy);
+      ctx.lineTo(cx, sy - 46 * (1 - dropSparkP * 0.3));
+      ctx.stroke();
+    }
+
+    // Expanding ground snow halo (ignites at t=0.88s)
+    const groundP = easeOutCubic((buildT - 0.85) / 1.15);
+    if (groundP > 0) {
+      const auraP = easeOutCubic((buildT - 2.6) / 3.0);
+      const bgGlow = ctx.createRadialGradient(cx, baseY - treeH * 0.46, 10, cx, baseY - treeH * 0.46, treeH * (0.45 + 0.52 * auraP));
+      bgGlow.addColorStop(0, theme.ground);
+      bgGlow.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.save();
-      ctx.lineWidth = Math.max(2, unit * 0.036);
+      ctx.globalAlpha = 0.25 + 0.75 * auraP;
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(236, 243, 255, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(W * 0.5, baseY + 12, Math.max(unit * 2.35, W * 0.36) * groundP, unit * 0.38 * groundP, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Expanding golden ignition rings on snow
+      for (let k = 0; k < 2; k++) {
+        const rp = clamp((buildT - (0.90 + k * 0.32)) / 1.4);
+        if (rp > 0 && rp < 1) {
+          ctx.strokeStyle = theme.glow;
+          ctx.globalAlpha = (1 - rp) * 0.65;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(cx, baseY + 10, unit * 2.2 * rp, unit * 0.34 * rp, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // STAGE 2 (1.15 -> 3.35s): Leading golden comet spiraling UP the cone outline
+    if (buildT >= 1.1 && buildT < 4.4) {
+      const head = easeInOutCubic((buildT - 1.15) / 2.2);
+      const fade = 1 - clamp((buildT - 3.3) / 1.05);
+      if (head > 0 && fade > 0) {
+        ctx.save();
+        ctx.strokeStyle = theme.ribbon;
+        ctx.shadowColor = theme.glow;
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = Math.max(2.2, unit * 0.032);
+        ctx.globalAlpha = fade * 0.92;
+        ctx.beginPath();
+        const steps = Math.floor(head * 180);
+        let tip = null;
+        for (let i = 0; i <= steps; i++) {
+          const u = i / 180;
+          const r = (1 - u * 0.96) * 1.56;
+          const a = u * Math.PI * 2 * 3.2;
+          const q = project(Math.cos(a) * r, u * 3.95, Math.sin(a) * r);
+          if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+          tip = q;
+        }
+        ctx.stroke();
+        if (tip && buildT < 3.45) {
+          const cg = ctx.createRadialGradient(tip.x, tip.y, 1, tip.x, tip.y, 18);
+          cg.addColorStop(0, '#ffffff');
+          cg.addColorStop(0.45, '#ffe580');
+          cg.addColorStop(1, 'rgba(255,215,90,0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(tip.x, tip.y, 18, 0, Math.PI * 2);
+          ctx.fill();
+          if (Math.random() < 0.75) {
+            trailEmbers.push({
+              x: tip.x, y: tip.y,
+              vx: (Math.random() - 0.5) * 42, vy: 10 + Math.random() * 28,
+              life: 0.55 + Math.random() * 0.4, size: 1.6 + Math.random() * 2.2
+            });
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // STAGE 4 ribbon progress (5.0 -> 6.85s)
+    const ribbonReveal = easeInOutCubic((buildT - 5.0) / 1.85);
+    const drawRibbon = (front) => {
+      if (ribbonReveal <= 0) return;
+      ctx.save();
+      ctx.lineWidth = Math.max(2, unit * 0.038);
       ctx.strokeStyle = theme.ribbon;
       ctx.shadowColor = theme.glow;
-      ctx.shadowBlur = 12;
-      ctx.globalAlpha = front ? 0.86 : 0.30;
+      ctx.shadowBlur = 13;
+      ctx.globalAlpha = front ? 0.88 : 0.30;
       ctx.beginPath();
       let pen = false;
-      for (const p of ribbonPts) {
+      const limit = Math.floor(ribbonReveal * (ribbonPts.length - 1));
+      for (let i = 0; i <= limit; i++) {
+        const p = ribbonPts[i];
         const q = project(p.x, p.y, p.z);
         if ((q.z >= 0) === front) {
           if (pen) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
@@ -630,46 +1009,72 @@
         } else pen = false;
       }
       ctx.stroke();
+      if (front && ribbonReveal > 0.02 && ribbonReveal < 0.99) {
+        const tipP = ribbonPts[limit];
+        const tq = project(tipP.x, tipP.y, tipP.z);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(tq.x, tq.y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     };
     drawRibbon(false);
 
-    for (const p of treePoints) {
-      const q = project(p.x, p.y, p.z);
-      const twinkle = 0.62 + 0.38 * Math.sin(clock * 2.4 + p.phase);
-      const alpha = (q.z > 0 ? 0.92 : 0.44) * twinkle;
-      const sz = p.size * q.d * (unit / 95);
-      ctx.fillStyle = theme.leaf[p.ci];
-      ctx.globalAlpha = alpha;
-      if (p.bright) {
-        ctx.beginPath();
-        ctx.arc(q.x, q.y, sz * 1.15, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.fillRect(q.x - sz * 0.5, q.y - sz * 0.5, sz, sz);
+    // STAGE 3 (2.95 -> 6.0s): 1900 tree particles swirl in from galaxy ring layer-by-layer!
+    if (buildT > 2.3) {
+      for (const p of treePoints) {
+        const appear = clamp((buildT - (p.startT - 0.55)) / 0.55);
+        if (appear <= 0) continue;
+        const moveP = easeOutCubic((buildT - p.startT) / p.dur);
+        const px = p.sx + (p.tx - p.sx) * moveP;
+        const py = p.sy + (p.ty - p.sy) * moveP;
+        const pz = p.sz + (p.tz - p.sz) * moveP;
+        const q = project(px, py, pz);
+        const twinkle = 0.62 + 0.38 * Math.sin(clock * 2.4 + p.phase);
+        const settleGlow = moveP < 1 ? (1 + (1 - moveP) * 0.55) : 1;
+        const alpha = (q.z > 0 ? 0.92 : 0.44) * twinkle * appear;
+        const sz = p.size * q.d * (unit / 95) * settleGlow;
+        ctx.fillStyle = theme.leaf[p.ci];
+        ctx.globalAlpha = alpha;
+        if (p.bright) {
+          ctx.beginPath();
+          ctx.arc(q.x, q.y, sz * 1.18, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(q.x - sz * 0.5, q.y - sz * 0.5, sz, sz);
+        }
       }
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
     drawRibbon(true);
 
-    // 3D hanging ornaments (REAL mini 3D Naiwa sprites swaying gently + glowing baubles)
+    // STAGE 4B (5.55 -> 7.0s): Hanging 3D ornaments pop onto the tree one by one!
     const sortedOrns = miniOrnaments
       .map(o => ({ ...o, q: project(o.x, o.y, o.z) }))
       .sort((a, b) => a.q.z - b.q.z);
     for (const o of sortedOrns) {
+      const op = clamp((buildT - o.popT) / 0.42);
+      if (op <= 0) continue;
+      if (!firedOrnPop.has(o.idx)) {
+        firedOrnPop.add(o.idx);
+        spawnBurst(o.q.x, o.q.y, 7, ['#ffe885', '#ffffff', o.color]);
+      }
+      const sc = Math.max(0, easeOutBack(op));
       ctx.save();
-      ctx.globalAlpha = o.q.z > -0.2 ? 0.96 : 0.48;
+      ctx.globalAlpha = (o.q.z > -0.2 ? 0.96 : 0.48) * Math.min(1, op * 2);
       if (o.kind === 'naiwa' && spriteReady) {
-        const mh = Math.max(22, 34 * o.q.d * (unit / 100));
+        const mh = Math.max(22, 34 * o.q.d * (unit / 100)) * sc;
         const mw = mh * (naiwaImg.naturalWidth / naiwaImg.naturalHeight);
         ctx.translate(o.q.x, o.q.y);
-        ctx.rotate(Math.sin(clock * 2.2 + o.sway) * 0.12);
-        ctx.strokeStyle = 'rgba(255, 232, 160, 0.7)';
+        ctx.rotate(Math.sin(clock * 2.4 + o.sway) * 0.14);
+        ctx.strokeStyle = 'rgba(255, 232, 160, 0.72)';
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(0, -mh * 0.62); ctx.lineTo(0, -mh * 0.45); ctx.stroke();
         ctx.drawImage(naiwaImg, -mw / 2, -mh * 0.48, mw, mh);
       } else {
-        const r = Math.max(4.5, 6.5 * o.q.d * (unit / 100));
+        const r = Math.max(4.5, 6.5 * o.q.d * (unit / 100)) * sc;
         ctx.fillStyle = o.color;
         ctx.shadowColor = o.color;
         ctx.shadowBlur = 10;
@@ -680,36 +1085,91 @@
       ctx.restore();
     }
 
-    // Glowing Tree Topper Star
-    const top = project(0, 4.05, 0);
+    // STAGE 5 (7.05 -> 8.0s): Radiant Tree Topper Star ignites with golden burst & shockwave!
+    const top = project(0, 4.08, 0);
     topperBox = { x: top.x, y: top.y, r: Math.max(28, unit * 0.34) };
-    ctx.save();
-    ctx.translate(top.x, top.y);
-    const pulse = 1 + 0.08 * Math.sin(clock * 3.1);
-    const starGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, unit * 0.48 * pulse);
-    starGlow.addColorStop(0, 'rgba(255, 240, 150, 0.95)');
-    starGlow.addColorStop(0.45, 'rgba(255, 206, 75, 0.32)');
-    starGlow.addColorStop(1, 'rgba(255, 206, 75, 0)');
-    ctx.fillStyle = starGlow;
-    ctx.beginPath();
-    ctx.arc(0, 0, unit * 0.48 * pulse, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fff099';
-    drawMiniStar(0, 0, unit * 0.22 * pulse, unit * 0.10 * pulse);
-    ctx.fill();
-    ctx.restore();
+    const starP = clamp((buildT - 7.05) / 0.68);
+    if (starP > 0) {
+      if (!firedStarBurst) {
+        firedStarBurst = true;
+        spawnBurst(top.x, top.y, 44, ['#fff9cc', '#ffe066', '#ffb733', '#ffffff']);
+        spawnShockwave(top.x, top.y, unit * 1.65, '#ffe680');
+        $('hero-copy').classList.add('visible');
+        playStarChime();
+      }
+      const sc = easeOutBack(starP);
+      ctx.save();
+      ctx.translate(top.x, top.y);
+      ctx.rotate((1 - easeOutCubic(starP)) * -1.4);
+      const pulse = (1 + 0.08 * Math.sin(clock * 3.1)) * sc;
+      const starGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, unit * 0.56 * pulse);
+      starGlow.addColorStop(0, 'rgba(255, 245, 168, 0.98)');
+      starGlow.addColorStop(0.45, 'rgba(255, 206, 75, 0.35)');
+      starGlow.addColorStop(1, 'rgba(255, 206, 75, 0)');
+      ctx.fillStyle = starGlow;
+      ctx.beginPath();
+      ctx.arc(0, 0, unit * 0.56 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff2a6';
+      drawMiniStar(0, 0, unit * 0.23 * pulse, unit * 0.105 * pulse);
+      ctx.fill();
+      ctx.restore();
+    }
 
-    // Gifts on the left & Hero exact 3D Naiwa standing proudly on the right!
+    // Gift boxes bounce down onto the snow (t=7.25s, 7.45s)
     const gs = Math.max(0.66, Math.min(1.05, unit / 100));
-    drawGiftBox(cx - unit * 0.78, baseY + 2, 34 * gs, '#df443c', '#ffe27a');
-    drawGiftBox(cx - unit * 0.42, baseY + 9, 26 * gs, '#4998e8', '#fff5de');
+    drawGiftBox(cx - unit * 0.78, baseY + 2, 34 * gs, '#df443c', '#ffe27a', clamp((buildT - 7.25) / 0.85));
+    drawGiftBox(cx - unit * 0.42, baseY + 9, 26 * gs, '#4998e8', '#fff5de', clamp((buildT - 7.45) / 0.85));
 
-    const heroH = Math.max(122, Math.min(220, treeH * 0.46));
-    const heroFootX = isNarrow ? Math.min(W - heroH * 0.34, cx + unit * 1.15) : cx + unit * 1.32;
+    // STAGE 6 (7.75 -> 8.55s): Exact 3D Naiwa hops in and erupts into BELLY LAUGH!
+    const naiwaEnterP = clamp((buildT - 7.75) / 0.75);
+    const heroH = Math.max(122, Math.min(222, treeH * 0.46));
+    const heroFootX = isNarrow ? Math.min(W - heroH * 0.34, cx + unit * 1.14) : cx + unit * 1.32;
     const heroFootY = baseY + 14;
-    drawHeroNaiwa(heroFootX, heroFootY, heroH, MOODS[moodIndex], bounce);
+    if (naiwaEnterP >= 1 && !firedNaiwaLand) {
+      firedNaiwaLand = true;
+      bounceVel = 7.6;
+      laughBoost = 1.6;
+      moodIndex = 0; // 'laugh'
+      spawnBurst(heroFootX, heroFootY - heroH * 0.45, 32);
+      spawnComicLaugh(heroFootX - heroH * 0.2, heroFootY - heroH * 0.82, true);
+      showBubble('哈哈哈哈哈！圣诞树亮啦，祝你圣诞快乐！');
+      $('hint').textContent = '单指拖动旋转圣诞树 · 戳一戳奶蛙捧腹大笑';
+      playLaughAudio();
+    }
+    drawHeroNaiwa(heroFootX, heroFootY, heroH, MOODS[moodIndex], bounce, naiwaEnterP, dt);
 
-    // Falling snowflakes (softly drifting across both tree & Naiwa)
+    // Expanding golden shockwave rings
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.life -= dt;
+      if (sw.life <= 0) { shockwaves.splice(i, 1); continue; }
+      const p = 1 - sw.life / sw.maxLife;
+      ctx.save();
+      ctx.strokeStyle = sw.color;
+      ctx.globalAlpha = (1 - p) * 0.7;
+      ctx.lineWidth = 3 * (1 - p) + 0.5;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.maxR * easeOutCubic(p), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Comet trail embers
+    for (let i = trailEmbers.length - 1; i >= 0; i--) {
+      const e = trailEmbers[i];
+      e.life -= dt;
+      if (e.life <= 0) { trailEmbers.splice(i, 1); continue; }
+      e.x += e.vx * dt; e.y += e.vy * dt;
+      ctx.globalAlpha = clamp(e.life * 1.6);
+      ctx.fillStyle = '#ffe994';
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Falling snowflakes
     ctx.fillStyle = '#ffffff';
     for (const s of snowflakes) {
       s.y += s.vy * dt;
@@ -724,14 +1184,51 @@
     }
     ctx.globalAlpha = 1;
 
-    // Sparkle bursts on tap
+    // Flying laugh-tear droplets
+    for (let i = tearDrops.length - 1; i >= 0; i--) {
+      const t = tearDrops[i];
+      t.life -= dt;
+      if (t.life <= 0) { tearDrops.splice(i, 1); continue; }
+      t.x += t.vx * dt; t.y += t.vy * dt; t.vy += 210 * dt;
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      ctx.rotate(Math.atan2(t.vy, t.vx));
+      ctx.globalAlpha = clamp(t.life / 0.35);
+      ctx.fillStyle = '#a8eeff';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, t.size * 1.45, t.size * 0.78, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Comic floating "哈!" / "哈哈!" / "嘎嘎!" texts
+    for (let i = comicTexts.length - 1; i >= 0; i--) {
+      const c = comicTexts[i];
+      c.life -= dt;
+      if (c.life <= 0) { comicTexts.splice(i, 1); continue; }
+      c.x += c.vx * dt; c.y += c.vy * dt; c.vx *= 0.985; c.vy *= 0.985;
+      const p = 1 - c.life / c.maxLife;
+      const sc = p < 0.18 ? easeOutBack(p / 0.18) : 1 + p * 0.12;
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rot);
+      ctx.scale(sc, sc);
+      ctx.globalAlpha = clamp(c.life / 0.42);
+      ctx.font = `900 ${Math.round(c.size)}px "PingFang SC","Microsoft YaHei",sans-serif`;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#4b220c';
+      ctx.strokeText(c.text, 0, 0);
+      ctx.fillStyle = c.color;
+      ctx.fillText(c.text, 0, 0);
+      ctx.restore();
+    }
+
+    // Confetti & sparkle bursts
     for (let i = bursts.length - 1; i >= 0; i--) {
       const b = bursts[i];
       b.life -= dt;
       if (b.life <= 0) { bursts.splice(i, 1); continue; }
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.vy += 260 * dt;
+      b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 260 * dt;
       ctx.globalAlpha = Math.min(1, b.life / 0.45);
       ctx.fillStyle = b.color;
       ctx.beginPath();
@@ -751,17 +1248,24 @@
     bubbleTimer = setTimeout(() => el.classList.remove('show'), 3200);
   }
 
-  function pokeNaiwa(px = heroBox.x, py = heroBox.y) {
-    bounceVel = 8.4;
-    spinVel = 1.45;
-    moodIndex = (moodIndex + 1) % MOODS.length;
-    spawnBurst(px, py, 28);
+  function triggerBellyLaugh(px, py) {
+    if (buildT < 8.4) startReplay(true);
+    moodIndex = 0; // 'laugh'
+    laughBoost = 2.0;
+    bounceVel = 9.0;
+    spinVel = 1.65;
+    const bx = px ?? heroBox.x;
+    const by = py ?? heroBox.y;
+    spawnBurst(bx, by, 32);
+    for (let i = 0; i < 3; i++) {
+      setTimeout(() => spawnComicLaugh(heroBox.x - heroBox.w * 0.25, heroBox.y - heroBox.h * 0.34, true), i * 110);
+    }
     showBubble(QUOTES[quoteCursor % QUOTES.length]);
     quoteCursor++;
-    playChime();
+    playLaughAudio();
   }
 
-  // Synthesized Jingle Bells music box (zero MP3 bloat)
+  // Synthesized Jingle Bells music box + playful laugh chirp (zero external MP3)
   let audioCtx = null, musicOn = false, musicTimer = null, noteStep = 0;
   const NOTES = [
     659.25,659.25,659.25,0, 659.25,659.25,659.25,0,
@@ -776,24 +1280,29 @@
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
   }
-  function playTone(freq, dur = 0.42, gainPeak = 0.08) {
+  function playTone(freq, dur = 0.42, gainPeak = 0.08, type = 'triangle', startDelay = 0) {
     const ac = ensureAudio();
     if (!ac || !freq) return;
-    const now = ac.currentTime;
+    const t0 = ac.currentTime + startDelay;
     const osc = ac.createOscillator();
     const g = ac.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, now);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(gainPeak, now + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gainPeak, t0 + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g); g.connect(ac.destination);
-    osc.start(now); osc.stop(now + dur + 0.02);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
-  function playChime() {
+  function playStarChime() {
     if (!audioCtx && !musicOn) return;
-    playTone(880, 0.25, 0.06);
-    setTimeout(() => playTone(1174.66, 0.32, 0.05), 75);
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.55, 0.06, 'sine', i * 0.065));
+  }
+  function playLaughAudio() {
+    if (!audioCtx && !musicOn) return;
+    // Playful bouncy "ha-ha-ha-ha-ha!" cadence
+    const freqs = [540, 620, 510, 590, 480, 560];
+    freqs.forEach((f, i) => playTone(f, 0.11, 0.065, 'triangle', i * 0.095));
   }
   function toggleMusic() {
     musicOn = !musicOn;
@@ -801,11 +1310,11 @@
     $('music-btn').textContent = musicOn ? '静音' : '音乐';
     if (musicOn) {
       ensureAudio();
-      playTone(NOTES[noteStep % NOTES.length], 0.45, 0.07);
+      playTone(NOTES[noteStep % NOTES.length], 0.45, 0.065);
       noteStep++;
       musicTimer = setInterval(() => {
         if (!document.hidden && musicOn) {
-          playTone(NOTES[noteStep % NOTES.length], 0.45, 0.07);
+          playTone(NOTES[noteStep % NOTES.length], 0.45, 0.065);
           noteStep++;
         }
       }, 310);
@@ -831,9 +1340,9 @@
     if (!dragging) return;
     dragging = false;
     if (!dragMoved && e.type === 'pointerup') {
-      const hitHero = Math.abs(e.clientX - heroBox.x) < heroBox.w * 0.72 && Math.abs(e.clientY - heroBox.y) < heroBox.h * 0.62;
-      const hitTop = Math.hypot(e.clientX - topperBox.x, e.clientY - topperBox.y) < topperBox.r * 1.5;
-      if (hitHero || hitTop) pokeNaiwa(e.clientX, e.clientY);
+      const hitHero = buildT >= 8.0 && Math.abs(e.clientX - heroBox.x) < heroBox.w * 0.78 && Math.abs(e.clientY - heroBox.y) < heroBox.h * 0.65;
+      const hitTop = buildT >= 7.0 && Math.hypot(e.clientX - topperBox.x, e.clientY - topperBox.y) < topperBox.r * 1.5;
+      if (hitHero || hitTop) triggerBellyLaugh(e.clientX, e.clientY);
       else { spawnBurst(e.clientX, e.clientY, 16); bounceVel = 4.6; }
     }
   };
@@ -849,10 +1358,13 @@
     }
   }
 
-  $('poke-btn').onclick = () => pokeNaiwa();
+  $('replay-btn').onclick = () => startReplay(false);
+  $('poke-btn').onclick = () => triggerBellyLaugh();
   $('mood-btn').onclick = () => {
+    if (buildT < 8.4) startReplay(true);
     moodIndex = (moodIndex + 1) % MOODS.length;
     bounceVel = 6.2;
+    if (MOODS[moodIndex] === 'laugh') laughBoost = 1.6;
     spawnBurst(heroBox.x, heroBox.y, 18);
     showBubble('切换模式：' + MOOD_LABELS[MOODS[moodIndex]]);
   };
@@ -881,11 +1393,11 @@
   }
   $('btn-save').onclick = () => {
     state.title = $('in-title').value.trim() || '奶蛙的冬日圣诞树';
-    state.wish = $('in-wish').value.trim() || '圣诞快乐！戳一戳摸肚子的奶蛙，解锁今日份抽象好运与祝福';
+    state.wish = $('in-wish').value.trim() || '圣诞快乐！戳一戳捧腹大笑的奶蛙，接住今日份抽象好运';
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     syncUI();
     $('sheet-mask').classList.remove('open');
-    pokeNaiwa();
+    triggerBellyLaugh();
   };
   $('btn-copy').onclick = async () => {
     const t = $('in-title').value.trim() || state.title;
@@ -904,7 +1416,16 @@
     $('sheet-mask').classList.remove('open');
   };
 
+  // Optional debug/replay hook
+  window.NaiwaTree = {
+    replay: () => startReplay(false),
+    seek: (sec) => { buildT = sec; },
+    laugh: () => triggerBellyLaugh(),
+    getStage: () => ({ buildT, mood: MOODS[moodIndex] })
+  };
+
   syncUI();
+  startReplay(matchMedia('(prefers-reduced-motion: reduce)').matches);
   requestAnimationFrame(frame);
 })();
 </script>
