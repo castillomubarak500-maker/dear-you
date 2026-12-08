@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="奶蛙圣诞树 · 点亮冬夜粒子圣诞树，戳一戳奶蛙收获圣诞祝福！">
+<title>奶蛙圣诞树 · 圣诞快乐</title>
+<style>
+  :root{
+    --bg-top:#0d1028;
+    --bg-mid:#1a1638;
+    --bg-bot:#2c1e3a;
+    --gold:#ffe17d;
+    --ink:#f8f3eb;
+    --muted:#c9bed8;
+    --panel:rgba(20,18,36,.84);
+    --line:rgba(255,232,168,.18);
+    --accent:#ffd447;
+    --red:#e0483e;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{
+    margin:0;width:100%;height:100%;overflow:hidden;
+    background:#0d1028;color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    user-select:none;-webkit-user-select:none;
+  }
+  #stage{
+    position:fixed;inset:0;width:100%;height:100%;display:block;
+    touch-action:none;cursor:grab;
+  }
+  #stage:active{cursor:grabbing}
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:10;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    pointer-events:none;
+  }
+  .brand{
+    display:flex;align-items:center;gap:8px;pointer-events:auto;
+    background:rgba(16,15,32,.52);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 8px;
+  }
+  .brand-dot{
+    width:24px;height:24px;border-radius:50%;background:#ffe047;
+    display:grid;place-items:center;box-shadow:0 0 10px rgba(255,224,71,.45);
+    flex-shrink:0;
+  }
+  .brand span{font-size:13px;font-weight:700;letter-spacing:.4px;color:#fff7dc}
+  .top-btns{display:flex;gap:6px;pointer-events:auto}
+  .chip{
+    border:1px solid var(--line);background:rgba(18,16,34,.58);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    color:var(--ink);border-radius:999px;padding:7px 11px;font-size:12px;
+    cursor:pointer;display:inline-flex;align-items:center;gap:4px;
+    transition:transform .12s ease,background .18s ease;
+    text-decoration:none;
+  }
+  .chip:active{transform:scale(.95)}
+  .chip[aria-pressed="true"]{background:rgba(255,212,71,.22);border-color:rgba(255,212,71,.55);color:#ffe999}
+  .hero-copy{
+    position:fixed;left:18px;right:18px;top:calc(62px + env(safe-area-inset-top,0px));
+    z-index:5;pointer-events:none;text-align:center;
+  }
+  .hero-copy h1{
+    margin:0;font-size:clamp(22px,6vw,34px);font-weight:800;letter-spacing:1.2px;
+    background:linear-gradient(180deg,#fff9df 0%,#ffd86b 55%,#ffb547 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 12px rgba(255,204,77,.35));
+  }
+  .hero-copy p{
+    margin:6px auto 0;max-width:340px;font-size:13px;line-height:1.55;
+    color:rgba(248,243,235,.86);text-shadow:0 1px 8px rgba(0,0,0,.5);
+  }
+  .bubble{
+    position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%) translateY(8px);opacity:0;
+    z-index:12;pointer-events:none;max-width:min(86vw,340px);
+    background:rgba(255,249,232,.96);color:#47291b;
+    border:2px solid #f4c85b;border-radius:16px;padding:10px 15px;
+    font-size:13.5px;font-weight:700;line-height:1.45;text-align:center;
+    box-shadow:0 10px 28px rgba(10,8,24,.45);
+    transition:opacity .24s ease,transform .24s cubic-bezier(.22,1,.36,1);
+  }
+  .bubble.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .dock{
+    position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%);z-index:15;
+    display:flex;align-items:center;gap:6px;padding:6px 8px;
+    background:rgba(18,16,34,.74);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.38);
+    max-width:calc(100vw - 20px);white-space:nowrap;
+  }
+  .dock button{
+    border:0;background:transparent;color:var(--ink);
+    padding:9px 12px;border-radius:11px;font-size:13px;font-weight:600;
+    cursor:pointer;transition:background .15s ease,transform .12s ease;
+  }
+  .dock button:active{transform:scale(.95)}
+  .dock button.primary{
+    background:linear-gradient(135deg,#ffe05c,#ffba3b);color:#3c220c;
+    box-shadow:0 3px 12px rgba(255,196,61,.35);
+  }
+  .dock button.active{background:rgba(255,255,255,.12)}
+  .hint{
+    position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%);z-index:6;pointer-events:none;
+    font-size:11.5px;color:rgba(230,222,244,.66);letter-spacing:.3px;
+    white-space:nowrap;
+  }
+  .sheet-mask{
+    position:fixed;inset:0;z-index:30;background:rgba(6,5,14,.58);
+    display:none;align-items:flex-end;justify-content:center;padding:12px;
+  }
+  .sheet-mask.open{display:flex}
+  .sheet{
+    width:min(440px,100%);background:#19172d;color:var(--ink);
+    border:1px solid rgba(255,224,130,.24);border-radius:20px;
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 18px 48px rgba(0,0,0,.55);
+  }
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .sheet-head h2{margin:0;font-size:16px;font-weight:700;color:#ffe699}
+  .sheet-head button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:6px 8px;cursor:pointer}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:12.5px;color:var(--muted)}
+  .field input,.field textarea{
+    width:100%;border:1px solid rgba(255,232,168,.2);border-radius:10px;
+    background:rgba(255,255,255,.06);color:var(--ink);padding:10px 12px;
+    font-size:16px;font-family:inherit;outline:none;
+  }
+  .field input:focus,.field textarea:focus{border-color:#ffd86b}
+  .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .theme-btn{
+    border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);
+    border-radius:10px;padding:9px 6px;font-size:12px;cursor:pointer;
+  }
+  .theme-btn[aria-pressed="true"]{border-color:#ffd86b;background:rgba(255,216,107,.18);color:#ffeaa8;font-weight:700}
+  .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sheet-actions button{
+    border:0;border-radius:12px;padding:11px 12px;font-size:13.5px;font-weight:700;cursor:pointer;
+  }
+  .btn-save{background:linear-gradient(135deg,#ffe05c,#ffba3b);color:#3c220c}
+  .btn-copy{background:rgba(255,255,255,.11);color:var(--ink);border:1px solid var(--line)!important}
+  body.clean .topbar,body.clean .dock,body.clean .hint{opacity:0;pointer-events:none;transition:opacity .25s ease}
+  .clean-exit{
+    position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));
+    z-index:20;display:none;background:rgba(18,16,34,.62);color:#fff;
+    border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;
+  }
+  body.clean .clean-exit{display:block}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="奶蛙圣诞树互动画布，拖动旋转，点击奶蛙触发祝福"></canvas>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-dot" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24">
+        <path d="M5 10L12 3L19 10Z" fill="#e0483e"/>
+        <circle cx="12" cy="3" r="2.2" fill="#fff"/>
+        <ellipse cx="9" cy="14" rx="2.6" ry="2.2" fill="#b8eb9b"/>
+        <ellipse cx="15" cy="14" rx="2.6" ry="2.2" fill="#b8eb9b"/>
+        <circle cx="9.2" cy="14" r="1.1" fill="#1d2219"/>
+        <circle cx="14.8" cy="14" r="1.1" fill="#1d2219"/>
+        <path d="M9 18.2H15" stroke="#573915" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span>奶蛙圣诞树</span>
+  </div>
+  <div class="top-btns">
+    <button id="music-btn" class="chip" aria-pressed="false">音乐</button>
+    <button id="clean-btn" class="chip">清屏</button>
+    <a class="chip" href="./index.html?v=4">冬日来信</a>
+  </div>
+</header>
+
+<div class="hero-copy">
+  <h1 id="title-text">奶蛙的冬日圣诞树</h1>
+  <p id="wish-text">圣诞快乐！戳一戳树下的奶蛙，解锁今日份抽象好运与祝福</p>
+</div>
+
+<div id="bubble" class="bubble" role="status" aria-live="polite"></div>
+<div class="hint">单指拖动旋转圣诞树 · 戳一戳奶蛙弹祝福</div>
+
+<nav class="dock" aria-label="互动控制">
+  <button id="poke-btn" class="primary">戳奶蛙</button>
+  <button id="mood-btn">换表情</button>
+  <button id="theme-cycle-btn">换配色</button>
+  <button id="edit-btn">挂祝福</button>
+</nav>
+
+<button id="clean-exit" class="clean-exit">退出清屏</button>
+
+<div id="sheet-mask" class="sheet-mask" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="sheet-title">定制你的奶蛙圣诞祝福</h2>
+      <button id="sheet-close">关闭</button>
+    </div>
+    <label class="field">标题（例如：送给小明的奶蛙圣诞树）
+      <input id="in-title" maxlength="24" placeholder="奶蛙的冬日圣诞树">
+    </label>
+    <label class="field">圣诞祝福语
+      <textarea id="in-wish" rows="3" maxlength="100" placeholder="写下想对 TA 说的话..."></textarea>
+    </label>
+    <div class="themes" role="group" aria-label="主题配色">
+      <button class="theme-btn" data-theme="gold" aria-pressed="true">奶黄暖金</button>
+      <button class="theme-btn" data-theme="ice" aria-pressed="false">冰湖银蓝</button>
+      <button class="theme-btn" data-theme="pink" aria-pressed="false">粉金梦幻</button>
+    </div>
+    <div class="sheet-actions">
+      <button id="btn-save" class="btn-save">保存生效</button>
+      <button id="btn-copy" class="btn-copy">复制专属链接</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id);
+
+  const THEMES = {
+    gold: {
+      sky: ['#0c1028', '#1a1638', '#2c1f3a'],
+      leaf: ['#7ef0a8', '#c6f9b8', '#ffe36e', '#fff7d1'],
+      ribbon: '#ffd86b',
+      glow: '#ffcf54',
+      ground: 'rgba(255, 224, 130, 0.22)'
+    },
+    ice: {
+      sky: ['#071226', '#102447', '#1d345a'],
+      leaf: ['#a6e3ff', '#d6f4ff', '#ffe680', '#ffffff'],
+      ribbon: '#b8e4ff',
+      glow: '#88d4ff',
+      ground: 'rgba(154, 218, 255, 0.22)'
+    },
+    pink: {
+      sky: ['#140b24', '#27143a', '#3c1d47'],
+      leaf: ['#ffb8dc', '#ffd8ec', '#ffe38c', '#fff4fa'],
+      ribbon: '#ffb3d9',
+      glow: '#ff99cc',
+      ground: 'rgba(255, 180, 220, 0.22)'
+    }
+  };
+  const THEME_KEYS = ['gold', 'ice', 'pink'];
+
+  const QUOTES = [
+    '嘎嘎嘎！圣诞快乐，今年必须暴富又开心！',
+    '奶蛙已把烦恼吃光，平安夜只剩好运！',
+    '呆萌一字嘴警告：不许熬夜，快拆祝福！',
+    '树点亮了，你也是今晚最闪亮的那颗星！',
+    'Duang~ 接住这只黄胖子递来的冬日好运！',
+    '平安喜乐，万事胜意，圣诞袜装满惊喜！',
+    '抽象归抽象，祝你圣诞快乐是真的！'
+  ];
+  const MOODS = ['flat', 'laugh', 'star', 'tongue'];
+  const MOOD_LABELS = { flat: '招牌一字嘴', laugh: '魔性大笑', star: '星星眼', tongue: '吐舌搞怪' };
+
+  const STORAGE_KEY = 'naiwa-tree-v1';
+  const params = new URLSearchParams(location.search);
+  let state = {
+    title: '奶蛙的冬日圣诞树',
+    wish: '圣诞快乐！戳一戳树下的奶蛙，解锁今日份抽象好运与祝福',
+    theme: 'gold'
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && typeof saved === 'object') Object.assign(state, saved);
+  } catch {}
+  if (params.get('t')) state.title = params.get('t').slice(0, 24);
+  if (params.get('w')) state.wish = params.get('w').slice(0, 100);
+  if (params.get('theme') && THEMES[params.get('theme')]) state.theme = params.get('theme');
+
+  let W = 0, H = 0, DPR = 1;
+  let angle = 0, spinVel = 0.28, dragging = false, lastX = 0, dragMoved = false;
+  let clock = 0, lastTime = 0, moodIndex = 0;
+  let bounce = 0, bounceVel = 0, bubbleTimer = 0, quoteCursor = 0;
+  let heroBox = { x: 0, y: 0, r: 60 }, topperBox = { x: 0, y: 0, r: 36 };
+
+  function rng(seed) {
+    let s = seed | 0;
+    return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  const rand = rng(20261225);
+  const treePoints = [];
+  for (let i = 0; i < 1650; i++) {
+    const u = Math.pow(rand(), 0.78);
+    const tierWave = 0.74 + 0.26 * Math.abs(Math.sin(u * Math.PI * 8.5));
+    const maxR = (1 - u * 0.96) * 1.48 * tierWave;
+    const r = maxR * (0.35 + 0.65 * Math.sqrt(rand()));
+    const a = rand() * Math.PI * 2;
+    treePoints.push({
+      x: Math.cos(a) * r,
+      z: Math.sin(a) * r,
+      y: u * 3.85,
+      size: 1.1 + rand() * 2.4,
+      phase: rand() * Math.PI * 2,
+      ci: Math.floor(rand() * 4),
+      bright: rand() > 0.86
+    });
+  }
+
+  const ribbonPts = [];
+  for (let i = 0; i < 240; i++) {
+    const u = i / 239;
+    const r = (1 - u * 0.94) * 1.54 + 0.04;
+    const a = u * Math.PI * 2 * 4.5;
+    ribbonPts.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, y: 0.12 + u * 3.62, u });
+  }
+
+  const miniOrnaments = [];
+  for (let i = 0; i < 9; i++) {
+    const u = 0.16 + (i / 8) * 0.66;
+    const r = (1 - u * 0.92) * 1.44;
+    const a = i * 2.39996;
+    miniOrnaments.push({
+      x: Math.cos(a) * r, z: Math.sin(a) * r, y: u * 3.7,
+      kind: i % 3 === 0 ? 'naiwa' : 'bauble',
+      color: ['#ff5e5b', '#ffd84d', '#7ae5ff', '#ff9ad5'][i % 4]
+    });
+  }
+
+  const snowflakes = Array.from({ length: 110 }, () => ({
+    x: rand(), y: rand(), r: 1 + rand() * 2.8,
+    vy: 0.028 + rand() * 0.055, vx: (rand() - 0.5) * 0.015,
+    phase: rand() * Math.PI * 2, alpha: 0.35 + rand() * 0.6
+  }));
+
+  const bursts = [];
+  function spawnBurst(x, y, count = 26) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 70 + Math.random() * 220;
+      bursts.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70,
+        life: 0.7 + Math.random() * 0.6, maxLife: 1.3,
+        size: 3 + Math.random() * 4.5,
+        color: ['#ffe359', '#ff6b6b', '#b8f28c', '#ffffff', '#ffb8e0'][i % 5]
+      });
+    }
+  }
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function drawNaiwa(x, y, scale, mood, squash = 0, withScarf = true) {
+    ctx.save();
+    ctx.translate(x, y);
+    const sx = 1 + squash * 0.16;
+    const sy = 1 - squash * 0.14;
+    ctx.scale(scale * sx, scale * sy);
+
+    // Subtle warm glow behind character
+    const aura = ctx.createRadialGradient(0, -10, 6, 0, -10, 68);
+    aura.addColorStop(0, 'rgba(255, 226, 98, 0.35)');
+    aura.addColorStop(1, 'rgba(255, 226, 98, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -10, 68, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stubby little legs
+    ctx.fillStyle = '#f5cb2c';
+    ctx.strokeStyle = '#6c4912';
+    ctx.lineWidth = 2.4;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(side * 16, 40, 10, 7, side * 0.18, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Chubby pear-shaped butter-yellow body (iconic Naiwa silhouette)
+    const bodyGrad = ctx.createRadialGradient(-10, -12, 8, 0, 10, 56);
+    bodyGrad.addColorStop(0, '#fff08a');
+    bodyGrad.addColorStop(0.55, '#ffe047');
+    bodyGrad.addColorStop(1, '#f0bc22');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, -42);
+    ctx.bezierCurveTo(28, -42, 34, -18, 36, 0);
+    ctx.bezierCurveTo(45, 18, 40, 42, 0, 42);
+    ctx.bezierCurveTo(-40, 42, -45, 18, -36, 0);
+    ctx.bezierCurveTo(-34, -18, -28, -42, 0, -42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Pale cream belly patch
+    ctx.fillStyle = 'rgba(255, 250, 214, 0.72)';
+    ctx.beginPath();
+    ctx.ellipse(0, 18, 22, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stubby arms waving slightly
+    const wave = Math.sin(clock * 4.2) * 0.18;
+    ctx.fillStyle = '#ffe047';
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(side * 33, 6);
+      ctx.rotate(side * (0.45 + wave));
+      ctx.beginPath();
+      ctx.ellipse(0, 6, 7.5, 13, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Cozy red-and-white Christmas scarf
+    if (withScarf) {
+      ctx.fillStyle = '#dc3c34';
+      ctx.beginPath();
+      ctx.roundRect(-27, -2, 54, 11, 6);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff5e4';
+      for (let i = -18; i <= 18; i += 12) ctx.fillRect(i, -1, 4, 9);
+      ctx.fillStyle = '#c92f28';
+      ctx.beginPath();
+      ctx.roundRect(12, 4, 12, 20, 5);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Rosy cheeks
+    ctx.fillStyle = 'rgba(255, 118, 112, 0.42)';
+    ctx.beginPath();
+    ctx.ellipse(-20, -10, 6.5, 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(20, -10, 6.5, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Iconic Naiwa eyes: large oval pale-mint-green frog-like googly eyes!
+    const blink = (Math.sin(clock * 1.4) > 0.985) ? 0.15 : 1;
+    for (const side of [-1, 1]) {
+      const ex = side * 13.5, ey = -22;
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.scale(1, blink);
+      ctx.fillStyle = '#c4f0a2';
+      ctx.strokeStyle = '#5c4717';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 10.5, 8.8, side * -0.08, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      if (mood === 'star') {
+        ctx.fillStyle = '#2d3a1f';
+        drawMiniStar(0, 0, 5.4, 2.5);
+        ctx.fill();
+      } else {
+        const px = Math.sin(clock * 1.1) * 1.5;
+        const py = mood === 'laugh' ? -1.2 : 0.4;
+        ctx.fillStyle = '#1b2217';
+        ctx.beginPath();
+        ctx.arc(px, py, mood === 'flat' ? 3.2 : 3.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px - 1.5, py - 1.6, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Iconic Naiwa mouth expressions
+    ctx.strokeStyle = '#5c3912';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    if (mood === 'flat') {
+      // Classic deadpan flat-line meme mouth
+      ctx.beginPath();
+      ctx.moveTo(-12, -9);
+      ctx.quadraticCurveTo(0, -7.5, 12, -9);
+      ctx.stroke();
+    } else if (mood === 'laugh') {
+      // Manic wide laugh
+      ctx.fillStyle = '#b92d2d';
+      ctx.beginPath();
+      ctx.moveTo(-14, -10);
+      ctx.quadraticCurveTo(0, -12, 14, -10);
+      ctx.quadraticCurveTo(12, 4, 0, 4);
+      ctx.quadraticCurveTo(-12, 4, -14, -10);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff8b94';
+      ctx.beginPath();
+      ctx.ellipse(0, 0.5, 7, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (mood === 'tongue') {
+      ctx.beginPath();
+      ctx.moveTo(-11, -10);
+      ctx.quadraticCurveTo(0, -7, 11, -10);
+      ctx.stroke();
+      ctx.fillStyle = '#ff6f85';
+      ctx.beginPath();
+      ctx.roundRect(-4.5, -8.5, 9, 10, [2, 2, 6, 6]);
+      ctx.fill(); ctx.stroke();
+    } else {
+      // Happy wide grin
+      ctx.beginPath();
+      ctx.moveTo(-11, -10);
+      ctx.quadraticCurveTo(0, -2, 11, -10);
+      ctx.stroke();
+    }
+
+    // Tilted Red Santa Hat with fluffy white trim & pom-pom
+    ctx.save();
+    ctx.translate(4, -39);
+    ctx.rotate(0.18);
+    ctx.fillStyle = '#df3a32';
+    ctx.strokeStyle = '#6c2419';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-22, 4);
+    ctx.quadraticCurveTo(-4, -30, 22, -22);
+    ctx.quadraticCurveTo(14, -6, 20, 4);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // White fluff brim
+    ctx.fillStyle = '#fff9f0';
+    ctx.beginPath();
+    ctx.roundRect(-24, -2, 46, 10, 5);
+    ctx.fill(); ctx.stroke();
+    // Pom-pom
+    ctx.beginPath();
+    ctx.arc(24, -21, 6.2, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawMiniStar(cx, cy, outerR, innerR) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = i * Math.PI / 5 - Math.PI / 2;
+      const r = i % 2 ? innerR : outerR;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function drawGiftBox(x, y, s, bodyCol, ribCol) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = bodyCol;
+    ctx.strokeStyle = 'rgba(40,20,20,.55)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(-s / 2, -s * 0.45, s, s * 0.9, 4);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ribCol;
+    ctx.fillRect(-s * 0.11, -s * 0.45, s * 0.22, s * 0.9);
+    ctx.fillRect(-s / 2, -s * 0.11, s, s * 0.22);
+    ctx.restore();
+  }
+
+  function frame(ts) {
+    const dt = Math.min((ts - (lastTime || ts)) / 1000, 0.05);
+    lastTime = ts;
+    clock += dt;
+    if (!dragging) {
+      angle += spinVel * dt;
+      spinVel += (0.28 - spinVel) * Math.min(1, dt * 2.2);
+    }
+    // Spring physics for Naiwa duang bounce
+    const force = -160 * bounce - 11 * bounceVel;
+    bounceVel += force * dt;
+    bounce += bounceVel * dt;
+
+    const theme = THEMES[state.theme] || THEMES.gold;
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, theme.sky[0]);
+    sky.addColorStop(0.58, theme.sky[1]);
+    sky.addColorStop(1, theme.sky[2]);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle moon/twilight aura
+    const treeH = Math.min(H * 0.50, W * 0.92, 430);
+    const unit = treeH / 3.9;
+    const cx = W * 0.5;
+    const baseY = H * 0.77;
+
+    const bgGlow = ctx.createRadialGradient(cx, baseY - treeH * 0.45, 10, cx, baseY - treeH * 0.45, treeH * 0.95);
+    bgGlow.addColorStop(0, theme.ground);
+    bgGlow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = bgGlow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Snow ground ellipse
+    ctx.save();
+    ctx.fillStyle = 'rgba(235, 242, 255, 0.12)';
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY + 12, unit * 2.15, unit * 0.36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const project = (x, y, z) => {
+      const rx = x * cos + z * sin;
+      const rz = -x * sin + z * cos;
+      const depth = 6.2 / (6.2 - rz * 0.52);
+      return { x: cx + rx * unit * depth, y: baseY - (y + rz * 0.08) * unit * depth, z: rz, d: depth };
+    };
+
+    // Glowing spiral ribbon (back pass)
+    const drawRibbon = (front) => {
+      ctx.save();
+      ctx.lineWidth = Math.max(2, unit * 0.036);
+      ctx.strokeStyle = theme.ribbon;
+      ctx.shadowColor = theme.glow;
+      ctx.shadowBlur = 12;
+      ctx.globalAlpha = front ? 0.85 : 0.32;
+      ctx.beginPath();
+      let pen = false;
+      for (const p of ribbonPts) {
+        const q = project(p.x, p.y, p.z);
+        if ((q.z >= 0) === front) {
+          if (pen) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
+          pen = true;
+        } else pen = false;
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawRibbon(false);
+
+    // Tree particles
+    for (const p of treePoints) {
+      const q = project(p.x, p.y, p.z);
+      const twinkle = 0.62 + 0.38 * Math.sin(clock * 2.4 + p.phase);
+      const alpha = (q.z > 0 ? 0.92 : 0.45) * twinkle;
+      const sz = p.size * q.d * (unit / 95);
+      ctx.fillStyle = theme.leaf[p.ci];
+      ctx.globalAlpha = alpha;
+      if (p.bright) {
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, sz * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(q.x - sz * 0.5, q.y - sz * 0.5, sz, sz);
+      }
+    }
+    ctx.globalAlpha = 1;
+    drawRibbon(true);
+
+    // 3D hanging ornaments (mini Naiwa faces & glowing baubles)
+    const sortedOrns = miniOrnaments
+      .map(o => ({ ...o, q: project(o.x, o.y, o.z) }))
+      .sort((a, b) => a.q.z - b.q.z);
+    for (const o of sortedOrns) {
+      ctx.save();
+      ctx.globalAlpha = o.q.z > -0.2 ? 0.96 : 0.52;
+      if (o.kind === 'naiwa') {
+        const r = Math.max(8, 12 * o.q.d * (unit / 100));
+        ctx.fillStyle = '#ffe047';
+        ctx.strokeStyle = '#6c4912';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(o.q.x, o.q.y, r, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#c4f0a2';
+        ctx.beginPath();
+        ctx.arc(o.q.x - r * 0.34, o.q.y - r * 0.14, r * 0.28, 0, Math.PI * 2);
+        ctx.arc(o.q.x + r * 0.34, o.q.y - r * 0.14, r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1b2217';
+        ctx.beginPath();
+        ctx.arc(o.q.x - r * 0.34, o.q.y - r * 0.14, r * 0.12, 0, Math.PI * 2);
+        ctx.arc(o.q.x + r * 0.34, o.q.y - r * 0.14, r * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#5c3912';
+        ctx.beginPath();
+        ctx.moveTo(o.q.x - r * 0.32, o.q.y + r * 0.32);
+        ctx.lineTo(o.q.x + r * 0.32, o.q.y + r * 0.32);
+        ctx.stroke();
+      } else {
+        const r = Math.max(4.5, 6.5 * o.q.d * (unit / 100));
+        ctx.fillStyle = o.color;
+        ctx.shadowColor = o.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(o.q.x, o.q.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Glowing Tree Topper Star + Mini Topper Naiwa
+    const top = project(0, 4.02, 0);
+    topperBox = { x: top.x, y: top.y, r: Math.max(28, unit * 0.34) };
+    ctx.save();
+    ctx.translate(top.x, top.y);
+    const pulse = 1 + 0.08 * Math.sin(clock * 3.1);
+    const starGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, unit * 0.48 * pulse);
+    starGlow.addColorStop(0, 'rgba(255, 240, 150, 0.95)');
+    starGlow.addColorStop(0.45, 'rgba(255, 206, 75, 0.32)');
+    starGlow.addColorStop(1, 'rgba(255, 206, 75, 0)');
+    ctx.fillStyle = starGlow;
+    ctx.beginPath();
+    ctx.arc(0, 0, unit * 0.48 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff099';
+    drawMiniStar(0, 0, unit * 0.22 * pulse, unit * 0.10 * pulse);
+    ctx.fill();
+    ctx.restore();
+
+    // Gifts & Hero Interactive Naiwa at the base of the tree
+    const heroScale = Math.max(0.62, Math.min(1.05, unit / 102));
+    const heroX = cx + unit * 0.88;
+    const heroY = baseY - 12 * heroScale + Math.sin(clock * 2.6) * 2.5 - Math.max(0, bounce) * 18;
+    heroBox = { x: heroX, y: heroY, r: 54 * heroScale };
+
+    drawGiftBox(cx - unit * 0.72, baseY + 2, 34 * heroScale, '#df443c', '#ffe27a');
+    drawGiftBox(cx - unit * 0.36, baseY + 8, 26 * heroScale, '#4998e8', '#fff5de');
+    drawNaiwa(heroX, heroY, heroScale, MOODS[moodIndex], bounce, true);
+
+    // Falling snowflakes
+    ctx.fillStyle = '#ffffff';
+    for (const s of snowflakes) {
+      s.y += s.vy * dt;
+      s.x += (s.vx + Math.sin(clock * 0.8 + s.phase) * 0.008) * dt;
+      if (s.y > 1.03) { s.y = -0.03; s.x = Math.random(); }
+      if (s.x < -0.02) s.x = 1.02;
+      if (s.x > 1.02) s.x = -0.02;
+      ctx.globalAlpha = s.alpha;
+      ctx.beginPath();
+      ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Sparkle bursts on tap
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.life -= dt;
+      if (b.life <= 0) { bursts.splice(i, 1); continue; }
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.vy += 260 * dt;
+      ctx.globalAlpha = Math.min(1, b.life / 0.45);
+      ctx.fillStyle = b.color;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.size * (b.life / b.maxLife + 0.35), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    requestAnimationFrame(frame);
+  }
+
+  function showBubble(text) {
+    const el = $('bubble');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function pokeNaiwa(px = heroBox.x, py = heroBox.y) {
+    bounceVel = 8.2;
+    spinVel = 1.5;
+    moodIndex = (moodIndex + 1) % MOODS.length;
+    spawnBurst(px, py, 28);
+    showBubble(QUOTES[quoteCursor % QUOTES.length]);
+    quoteCursor++;
+    playChime();
+  }
+
+  // Synthesized Jingle Bells music box (zero audio file bloat)
+  let audioCtx = null, musicOn = false, musicTimer = null, noteStep = 0;
+  const NOTES = [
+    659.25,659.25,659.25,0, 659.25,659.25,659.25,0,
+    659.25,783.99,523.25,587.33, 659.25,0,0,0,
+    698.46,698.46,698.46,698.46, 698.46,659.25,659.25,659.25,
+    659.25,587.33,587.33,659.25, 587.33,0,783.99,0
+  ];
+  function ensureAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function playTone(freq, dur = 0.42, gainPeak = 0.08) {
+    const ac = ensureAudio();
+    if (!ac || !freq) return;
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gainPeak, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g); g.connect(ac.destination);
+    osc.start(now); osc.stop(now + dur + 0.02);
+  }
+  function playChime() {
+    if (!audioCtx && !musicOn) return;
+    playTone(880, 0.25, 0.06);
+    setTimeout(() => playTone(1174.66, 0.32, 0.05), 75);
+  }
+  function toggleMusic() {
+    musicOn = !musicOn;
+    $('music-btn').setAttribute('aria-pressed', String(musicOn));
+    $('music-btn').textContent = musicOn ? '静音' : '音乐';
+    if (musicOn) {
+      ensureAudio();
+      playTone(NOTES[noteStep % NOTES.length], 0.45, 0.07);
+      noteStep++;
+      musicTimer = setInterval(() => {
+        if (!document.hidden && musicOn) {
+          playTone(NOTES[noteStep % NOTES.length], 0.45, 0.07);
+          noteStep++;
+        }
+      }, 310);
+    } else {
+      clearInterval(musicTimer);
+      musicTimer = null;
+    }
+  }
+
+  // Pointer drag & tap
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true; dragMoved = false; lastX = e.clientX;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    if (Math.abs(dx) > 3) dragMoved = true;
+    angle += dx * 0.011;
+    spinVel = dx * 0.14;
+    lastX = e.clientX;
+  });
+  const endDrag = e => {
+    if (!dragging) return;
+    dragging = false;
+    if (!dragMoved && e.type === 'pointerup') {
+      const distHero = Math.hypot(e.clientX - heroBox.x, e.clientY - heroBox.y);
+      const distTop = Math.hypot(e.clientX - topperBox.x, e.clientY - topperBox.y);
+      if (distHero < heroBox.r * 1.45 || distTop < topperBox.r * 1.5) {
+        pokeNaiwa(e.clientX, e.clientY);
+      } else {
+        spawnBurst(e.clientX, e.clientY, 16);
+        bounceVel = 4.5;
+      }
+    }
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  function syncUI() {
+    $('title-text').textContent = state.title || '奶蛙的冬日圣诞树';
+    $('wish-text').textContent = state.wish || '';
+    document.title = (state.title || '奶蛙圣诞树') + ' · 圣诞快乐';
+    for (const b of document.querySelectorAll('.theme-btn')) {
+      b.setAttribute('aria-pressed', String(b.dataset.theme === state.theme));
+    }
+  }
+
+  $('poke-btn').onclick = () => pokeNaiwa();
+  $('mood-btn').onclick = () => {
+    moodIndex = (moodIndex + 1) % MOODS.length;
+    bounceVel = 6;
+    spawnBurst(heroBox.x, heroBox.y, 18);
+    showBubble('切换表情：' + MOOD_LABELS[MOODS[moodIndex]]);
+  };
+  $('theme-cycle-btn').onclick = () => {
+    state.theme = THEME_KEYS[(THEME_KEYS.indexOf(state.theme) + 1) % THEME_KEYS.length];
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    syncUI();
+    spawnBurst(W * 0.5, H * 0.45, 22);
+  };
+  $('music-btn').onclick = toggleMusic;
+  $('clean-btn').onclick = () => document.body.classList.add('clean');
+  $('clean-exit').onclick = () => document.body.classList.remove('clean');
+
+  $('edit-btn').onclick = () => {
+    $('in-title').value = state.title;
+    $('in-wish').value = state.wish;
+    syncUI();
+    $('sheet-mask').classList.add('open');
+  };
+  $('sheet-close').onclick = () => $('sheet-mask').classList.remove('open');
+  $('sheet-mask').addEventListener('click', e => {
+    if (e.target === $('sheet-mask')) $('sheet-mask').classList.remove('open');
+  });
+  for (const b of document.querySelectorAll('.theme-btn')) {
+    b.onclick = () => { state.theme = b.dataset.theme; syncUI(); };
+  }
+  $('btn-save').onclick = () => {
+    state.title = $('in-title').value.trim() || '奶蛙的冬日圣诞树';
+    state.wish = $('in-wish').value.trim() || '圣诞快乐！戳一戳树下的奶蛙，解锁今日份抽象好运与祝福';
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    syncUI();
+    $('sheet-mask').classList.remove('open');
+    pokeNaiwa();
+  };
+  $('btn-copy').onclick = async () => {
+    const t = $('in-title').value.trim() || state.title;
+    const w = $('in-wish').value.trim() || state.wish;
+    const u = new URL(location.href);
+    u.search = '';
+    u.searchParams.set('t', t);
+    u.searchParams.set('w', w);
+    u.searchParams.set('theme', state.theme);
+    try {
+      await navigator.clipboard.writeText(u.toString());
+      showBubble('专属祝福链接已复制，快去微信粘贴发给好友！');
+    } catch {
+      prompt('复制下方专属链接发给好友：', u.toString());
+    }
+    $('sheet-mask').classList.remove('open');
+  };
+
+  syncUI();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
