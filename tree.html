@@ -95,6 +95,8 @@ body[data-scene=tree]{background:#040306}
 }
 
 .letter-content,.cover-copy h2{font-family:LetterHand,"Kaiti SC","STKaiti",cursive}
+.top-link{display:inline-flex;align-items:center;font-size:12px;padding:8px 10px;min-height:44px;color:var(--muted);text-decoration:none;white-space:nowrap}.gift-mode .top-link,.preview-mode .top-link{display:none}
+@media(max-width:767px){.top-link{font-size:11px;padding:8px 6px}}
 </style></head><body data-scene="tree">
 <header class="masthead tree-masthead"><div class="top-actions"><button id="clear-screen-btn" aria-pressed="false" title="隐藏操作界面，电脑按 Esc，手机轻点屏幕恢复">清屏</button></div></header>
 <main class="exhibition"><section class="tree-scene"><canvas id="tree-canvas" tabindex="0" role="img" aria-label="圣诞树与落雪，拖动可旋转，空格可暂停"></canvas><div class="tree-letter" style="opacity:1"><h1 id="greeting">Christmas Wishes</h1></div><p id="problem" hidden></p></section></main>

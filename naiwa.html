@@ -4,25 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="奶蛙圣诞树 · 点亮冬夜粒子圣诞树，戳一戳奶蛙收获圣诞祝福！">
+<meta name="description" content="奶蛙圣诞树 · 3D 摸肚子奶蛙陪你点亮冬夜粒子圣诞树，戳一戳收获圣诞祝福！">
 <title>奶蛙圣诞树 · 圣诞快乐</title>
 <style>
   :root{
-    --bg-top:#0d1028;
-    --bg-mid:#1a1638;
-    --bg-bot:#2c1e3a;
     --gold:#ffe17d;
     --ink:#f8f3eb;
     --muted:#c9bed8;
-    --panel:rgba(20,18,36,.84);
-    --line:rgba(255,232,168,.18);
-    --accent:#ffd447;
-    --red:#e0483e;
+    --line:rgba(255,232,168,.20);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{
     margin:0;width:100%;height:100%;overflow:hidden;
-    background:#0d1028;color:var(--ink);
+    background:#0c1028;color:var(--ink);
     font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
     user-select:none;-webkit-user-select:none;
   }
@@ -33,32 +27,37 @@
   #stage:active{cursor:grabbing}
   .topbar{
     position:fixed;top:0;left:0;right:0;z-index:10;
-    padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 14px 8px;
     display:flex;align-items:center;justify-content:space-between;gap:8px;
     pointer-events:none;
   }
   .brand{
     display:flex;align-items:center;gap:8px;pointer-events:auto;
-    background:rgba(16,15,32,.52);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 8px;
+    background:rgba(16,15,34,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 5px;
   }
   .brand-dot{
-    width:24px;height:24px;border-radius:50%;background:#ffe047;
-    display:grid;place-items:center;box-shadow:0 0 10px rgba(255,224,71,.45);
-    flex-shrink:0;
+    width:28px;height:28px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff4bf, #f2c230);
+    border:1.5px solid rgba(255,230,140,.75);
+    overflow:hidden;display:grid;place-items:center;flex-shrink:0;
   }
+  .brand-dot img{width:100%;height:100%;object-fit:cover;transform:scale(1.12) translateY(1px)}
   .brand span{font-size:13px;font-weight:700;letter-spacing:.4px;color:#fff7dc}
   .top-btns{display:flex;gap:6px;pointer-events:auto}
   .chip{
-    border:1px solid var(--line);background:rgba(18,16,34,.58);
+    border:1px solid var(--line);background:rgba(18,16,36,.62);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     color:var(--ink);border-radius:999px;padding:7px 11px;font-size:12px;
     cursor:pointer;display:inline-flex;align-items:center;gap:4px;
     transition:transform .12s ease,background .18s ease;
-    text-decoration:none;
+    text-decoration:none;white-space:nowrap;
+  }
+  .chip.gold-link{
+    background:rgba(255,214,88,.18);border-color:rgba(255,214,88,.55);color:#ffeaa8;font-weight:700;
   }
   .chip:active{transform:scale(.95)}
-  .chip[aria-pressed="true"]{background:rgba(255,212,71,.22);border-color:rgba(255,212,71,.55);color:#ffe999}
+  .chip[aria-pressed="true"]{background:rgba(255,212,71,.24);border-color:rgba(255,212,71,.62);color:#ffe999}
   .hero-copy{
     position:fixed;left:18px;right:18px;top:calc(62px + env(safe-area-inset-top,0px));
     z-index:5;pointer-events:none;text-align:center;
@@ -71,16 +70,16 @@
   }
   .hero-copy p{
     margin:6px auto 0;max-width:340px;font-size:13px;line-height:1.55;
-    color:rgba(248,243,235,.86);text-shadow:0 1px 8px rgba(0,0,0,.5);
+    color:rgba(248,243,235,.88);text-shadow:0 1px 8px rgba(0,0,0,.55);
   }
   .bubble{
     position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));
     transform:translateX(-50%) translateY(8px);opacity:0;
     z-index:12;pointer-events:none;max-width:min(86vw,340px);
-    background:rgba(255,249,232,.96);color:#47291b;
+    background:rgba(255,249,232,.97);color:#47291b;
     border:2px solid #f4c85b;border-radius:16px;padding:10px 15px;
     font-size:13.5px;font-weight:700;line-height:1.45;text-align:center;
-    box-shadow:0 10px 28px rgba(10,8,24,.45);
+    box-shadow:0 10px 28px rgba(10,8,24,.48);
     transition:opacity .24s ease,transform .24s cubic-bezier(.22,1,.36,1);
   }
   .bubble.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -88,9 +87,9 @@
     position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));
     transform:translateX(-50%);z-index:15;
     display:flex;align-items:center;gap:6px;padding:6px 8px;
-    background:rgba(18,16,34,.74);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgba(18,16,36,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     border:1px solid var(--line);border-radius:16px;
-    box-shadow:0 10px 30px rgba(0,0,0,.38);
+    box-shadow:0 10px 30px rgba(0,0,0,.42);
     max-width:calc(100vw - 20px);white-space:nowrap;
   }
   .dock button{
@@ -103,11 +102,10 @@
     background:linear-gradient(135deg,#ffe05c,#ffba3b);color:#3c220c;
     box-shadow:0 3px 12px rgba(255,196,61,.35);
   }
-  .dock button.active{background:rgba(255,255,255,.12)}
   .hint{
     position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));
     transform:translateX(-50%);z-index:6;pointer-events:none;
-    font-size:11.5px;color:rgba(230,222,244,.66);letter-spacing:.3px;
+    font-size:11.5px;color:rgba(230,222,244,.70);letter-spacing:.3px;
     white-space:nowrap;
   }
   .sheet-mask{
@@ -146,7 +144,7 @@
   body.clean .topbar,body.clean .dock,body.clean .hint{opacity:0;pointer-events:none;transition:opacity .25s ease}
   .clean-exit{
     position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));
-    z-index:20;display:none;background:rgba(18,16,34,.62);color:#fff;
+    z-index:20;display:none;background:rgba(18,16,34,.68);color:#fff;
     border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;
   }
   body.clean .clean-exit{display:block}
@@ -158,28 +156,20 @@
 <header class="topbar">
   <div class="brand">
     <div class="brand-dot" aria-hidden="true">
-      <svg width="18" height="18" viewBox="0 0 24 24">
-        <path d="M5 10L12 3L19 10Z" fill="#e0483e"/>
-        <circle cx="12" cy="3" r="2.2" fill="#fff"/>
-        <ellipse cx="9" cy="14" rx="2.6" ry="2.2" fill="#b8eb9b"/>
-        <ellipse cx="15" cy="14" rx="2.6" ry="2.2" fill="#b8eb9b"/>
-        <circle cx="9.2" cy="14" r="1.1" fill="#1d2219"/>
-        <circle cx="14.8" cy="14" r="1.1" fill="#1d2219"/>
-        <path d="M9 18.2H15" stroke="#573915" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>
+      <img src="data:image/webp;base64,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" alt="">
     </div>
     <span>奶蛙圣诞树</span>
   </div>
   <div class="top-btns">
     <button id="music-btn" class="chip" aria-pressed="false">音乐</button>
     <button id="clean-btn" class="chip">清屏</button>
-    <a class="chip" href="./index.html?v=4">冬日来信</a>
+    <a class="chip gold-link" href="./?v=3">完整版</a>
   </div>
 </header>
 
 <div class="hero-copy">
   <h1 id="title-text">奶蛙的冬日圣诞树</h1>
-  <p id="wish-text">圣诞快乐！戳一戳树下的奶蛙，解锁今日份抽象好运与祝福</p>
+  <p id="wish-text">圣诞快乐！戳一戳摸肚子的奶蛙，解锁今日份抽象好运与祝福</p>
 </div>
 
 <div id="bubble" class="bubble" role="status" aria-live="polite"></div>
@@ -225,48 +215,54 @@
   const ctx = canvas.getContext('2d');
   const $ = id => document.getElementById(id);
 
+  // Load exact 3D Naiwa transparent WebP sprite (embedded, 0 network requests)
+  const naiwaImg = new Image();
+  let spriteReady = false;
+  naiwaImg.onload = () => { spriteReady = true; };
+  naiwaImg.src = 'data:image/webp;base64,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';
+
   const THEMES = {
     gold: {
-      sky: ['#0c1028', '#1a1638', '#2c1f3a'],
+      sky: ['#0b1026', '#18183a', '#2c1f3d'],
       leaf: ['#7ef0a8', '#c6f9b8', '#ffe36e', '#fff7d1'],
       ribbon: '#ffd86b',
       glow: '#ffcf54',
-      ground: 'rgba(255, 224, 130, 0.22)'
+      ground: 'rgba(255, 224, 130, 0.24)'
     },
     ice: {
-      sky: ['#071226', '#102447', '#1d345a'],
+      sky: ['#071226', '#102447', '#1e365e'],
       leaf: ['#a6e3ff', '#d6f4ff', '#ffe680', '#ffffff'],
       ribbon: '#b8e4ff',
       glow: '#88d4ff',
-      ground: 'rgba(154, 218, 255, 0.22)'
+      ground: 'rgba(154, 218, 255, 0.24)'
     },
     pink: {
-      sky: ['#140b24', '#27143a', '#3c1d47'],
+      sky: ['#140b24', '#27143a', '#3d1d48'],
       leaf: ['#ffb8dc', '#ffd8ec', '#ffe38c', '#fff4fa'],
       ribbon: '#ffb3d9',
       glow: '#ff99cc',
-      ground: 'rgba(255, 180, 220, 0.22)'
+      ground: 'rgba(255, 180, 220, 0.24)'
     }
   };
   const THEME_KEYS = ['gold', 'ice', 'pink'];
 
   const QUOTES = [
-    '嘎嘎嘎！圣诞快乐，今年必须暴富又开心！',
-    '奶蛙已把烦恼吃光，平安夜只剩好运！',
-    '呆萌一字嘴警告：不许熬夜，快拆祝福！',
-    '树点亮了，你也是今晚最闪亮的那颗星！',
-    'Duang~ 接住这只黄胖子递来的冬日好运！',
-    '平安喜乐，万事胜意，圣诞袜装满惊喜！',
-    '抽象归抽象，祝你圣诞快乐是真的！'
+    '摸着圆肚子祝你：圣诞快乐，吃好喝好不长胖！',
+    '眼神清澈，烦恼清零，平安夜只剩好运！',
+    '嘎嘎嘎！今年必须暴富、开心、万事顺意！',
+    '奶蛙已优雅就位，你的圣诞礼物正在派送中~',
+    '抽象归抽象，祝你圣诞快乐是真的！',
+    'Duang~ 摸一下奶蛙肚子，好运直接 +999！',
+    '点右上角「完整版」还能打开 3D 纸雕贺卡喔！'
   ];
-  const MOODS = ['flat', 'laugh', 'star', 'tongue'];
-  const MOOD_LABELS = { flat: '招牌一字嘴', laugh: '魔性大笑', star: '星星眼', tongue: '吐舌搞怪' };
+  const MOODS = ['classic', 'laugh', 'star', 'cool'];
+  const MOOD_LABELS = { classic: '经典摸肚', laugh: '魔性大笑', star: '星星眼', cool: '墨镜大佬' };
 
-  const STORAGE_KEY = 'naiwa-tree-v1';
+  const STORAGE_KEY = 'naiwa-tree-v2';
   const params = new URLSearchParams(location.search);
   let state = {
     title: '奶蛙的冬日圣诞树',
-    wish: '圣诞快乐！戳一戳树下的奶蛙，解锁今日份抽象好运与祝福',
+    wish: '圣诞快乐！戳一戳摸肚子的奶蛙，解锁今日份抽象好运与祝福',
     theme: 'gold'
   };
   try {
@@ -278,10 +274,10 @@
   if (params.get('theme') && THEMES[params.get('theme')]) state.theme = params.get('theme');
 
   let W = 0, H = 0, DPR = 1;
-  let angle = 0, spinVel = 0.28, dragging = false, lastX = 0, dragMoved = false;
+  let angle = 0, spinVel = 0.26, dragging = false, lastX = 0, dragMoved = false;
   let clock = 0, lastTime = 0, moodIndex = 0;
   let bounce = 0, bounceVel = 0, bubbleTimer = 0, quoteCursor = 0;
-  let heroBox = { x: 0, y: 0, r: 60 }, topperBox = { x: 0, y: 0, r: 36 };
+  let heroBox = { x: 0, y: 0, w: 90, h: 170 }, topperBox = { x: 0, y: 0, r: 36 };
 
   function rng(seed) {
     let s = seed | 0;
@@ -290,59 +286,61 @@
 
   const rand = rng(20261225);
   const treePoints = [];
-  for (let i = 0; i < 1650; i++) {
+  for (let i = 0; i < 1750; i++) {
     const u = Math.pow(rand(), 0.78);
     const tierWave = 0.74 + 0.26 * Math.abs(Math.sin(u * Math.PI * 8.5));
-    const maxR = (1 - u * 0.96) * 1.48 * tierWave;
-    const r = maxR * (0.35 + 0.65 * Math.sqrt(rand()));
+    const maxR = (1 - u * 0.96) * 1.50 * tierWave;
+    const r = maxR * (0.34 + 0.66 * Math.sqrt(rand()));
     const a = rand() * Math.PI * 2;
     treePoints.push({
       x: Math.cos(a) * r,
       z: Math.sin(a) * r,
-      y: u * 3.85,
+      y: u * 3.88,
       size: 1.1 + rand() * 2.4,
       phase: rand() * Math.PI * 2,
       ci: Math.floor(rand() * 4),
-      bright: rand() > 0.86
+      bright: rand() > 0.85
     });
   }
 
   const ribbonPts = [];
-  for (let i = 0; i < 240; i++) {
-    const u = i / 239;
-    const r = (1 - u * 0.94) * 1.54 + 0.04;
+  for (let i = 0; i < 250; i++) {
+    const u = i / 249;
+    const r = (1 - u * 0.94) * 1.55 + 0.04;
     const a = u * Math.PI * 2 * 4.5;
-    ribbonPts.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, y: 0.12 + u * 3.62, u });
+    ribbonPts.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, y: 0.12 + u * 3.64 });
   }
 
+  // Hanging 3D ornaments: mix of REAL mini 3D Naiwa sprites and glowing baubles!
   const miniOrnaments = [];
-  for (let i = 0; i < 9; i++) {
-    const u = 0.16 + (i / 8) * 0.66;
-    const r = (1 - u * 0.92) * 1.44;
+  for (let i = 0; i < 10; i++) {
+    const u = 0.15 + (i / 9) * 0.67;
+    const r = (1 - u * 0.92) * 1.46;
     const a = i * 2.39996;
     miniOrnaments.push({
-      x: Math.cos(a) * r, z: Math.sin(a) * r, y: u * 3.7,
-      kind: i % 3 === 0 ? 'naiwa' : 'bauble',
-      color: ['#ff5e5b', '#ffd84d', '#7ae5ff', '#ff9ad5'][i % 4]
+      x: Math.cos(a) * r, z: Math.sin(a) * r, y: u * 3.72,
+      kind: i % 2 === 0 ? 'naiwa' : 'bauble',
+      color: ['#ff5e5b', '#ffd84d', '#7ae5ff', '#ff9ad5'][i % 4],
+      sway: rand() * Math.PI * 2
     });
   }
 
-  const snowflakes = Array.from({ length: 110 }, () => ({
+  const snowflakes = Array.from({ length: 120 }, () => ({
     x: rand(), y: rand(), r: 1 + rand() * 2.8,
-    vy: 0.028 + rand() * 0.055, vx: (rand() - 0.5) * 0.015,
-    phase: rand() * Math.PI * 2, alpha: 0.35 + rand() * 0.6
+    vy: 0.026 + rand() * 0.052, vx: (rand() - 0.5) * 0.015,
+    phase: rand() * Math.PI * 2, alpha: 0.35 + rand() * 0.62
   }));
 
   const bursts = [];
-  function spawnBurst(x, y, count = 26) {
+  function spawnBurst(x, y, count = 28) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const sp = 70 + Math.random() * 220;
+      const sp = 75 + Math.random() * 230;
       bursts.push({
-        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70,
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80,
         life: 0.7 + Math.random() * 0.6, maxLife: 1.3,
         size: 3 + Math.random() * 4.5,
-        color: ['#ffe359', '#ff6b6b', '#b8f28c', '#ffffff', '#ffb8e0'][i % 5]
+        color: ['#ffe359', '#ff6b6b', '#a8e890', '#ffffff', '#ffb8e0'][i % 5]
       });
     }
   }
@@ -358,189 +356,6 @@
   window.addEventListener('resize', resize);
   resize();
 
-  function drawNaiwa(x, y, scale, mood, squash = 0, withScarf = true) {
-    ctx.save();
-    ctx.translate(x, y);
-    const sx = 1 + squash * 0.16;
-    const sy = 1 - squash * 0.14;
-    ctx.scale(scale * sx, scale * sy);
-
-    // Subtle warm glow behind character
-    const aura = ctx.createRadialGradient(0, -10, 6, 0, -10, 68);
-    aura.addColorStop(0, 'rgba(255, 226, 98, 0.35)');
-    aura.addColorStop(1, 'rgba(255, 226, 98, 0)');
-    ctx.fillStyle = aura;
-    ctx.beginPath();
-    ctx.arc(0, -10, 68, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Stubby little legs
-    ctx.fillStyle = '#f5cb2c';
-    ctx.strokeStyle = '#6c4912';
-    ctx.lineWidth = 2.4;
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.ellipse(side * 16, 40, 10, 7, side * 0.18, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-    }
-
-    // Chubby pear-shaped butter-yellow body (iconic Naiwa silhouette)
-    const bodyGrad = ctx.createRadialGradient(-10, -12, 8, 0, 10, 56);
-    bodyGrad.addColorStop(0, '#fff08a');
-    bodyGrad.addColorStop(0.55, '#ffe047');
-    bodyGrad.addColorStop(1, '#f0bc22');
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.moveTo(0, -42);
-    ctx.bezierCurveTo(28, -42, 34, -18, 36, 0);
-    ctx.bezierCurveTo(45, 18, 40, 42, 0, 42);
-    ctx.bezierCurveTo(-40, 42, -45, 18, -36, 0);
-    ctx.bezierCurveTo(-34, -18, -28, -42, 0, -42);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Pale cream belly patch
-    ctx.fillStyle = 'rgba(255, 250, 214, 0.72)';
-    ctx.beginPath();
-    ctx.ellipse(0, 18, 22, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Stubby arms waving slightly
-    const wave = Math.sin(clock * 4.2) * 0.18;
-    ctx.fillStyle = '#ffe047';
-    for (const side of [-1, 1]) {
-      ctx.save();
-      ctx.translate(side * 33, 6);
-      ctx.rotate(side * (0.45 + wave));
-      ctx.beginPath();
-      ctx.ellipse(0, 6, 7.5, 13, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      ctx.restore();
-    }
-
-    // Cozy red-and-white Christmas scarf
-    if (withScarf) {
-      ctx.fillStyle = '#dc3c34';
-      ctx.beginPath();
-      ctx.roundRect(-27, -2, 54, 11, 6);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fff5e4';
-      for (let i = -18; i <= 18; i += 12) ctx.fillRect(i, -1, 4, 9);
-      ctx.fillStyle = '#c92f28';
-      ctx.beginPath();
-      ctx.roundRect(12, 4, 12, 20, 5);
-      ctx.fill(); ctx.stroke();
-    }
-
-    // Rosy cheeks
-    ctx.fillStyle = 'rgba(255, 118, 112, 0.42)';
-    ctx.beginPath();
-    ctx.ellipse(-20, -10, 6.5, 4, 0, 0, Math.PI * 2);
-    ctx.ellipse(20, -10, 6.5, 4, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Iconic Naiwa eyes: large oval pale-mint-green frog-like googly eyes!
-    const blink = (Math.sin(clock * 1.4) > 0.985) ? 0.15 : 1;
-    for (const side of [-1, 1]) {
-      const ex = side * 13.5, ey = -22;
-      ctx.save();
-      ctx.translate(ex, ey);
-      ctx.scale(1, blink);
-      ctx.fillStyle = '#c4f0a2';
-      ctx.strokeStyle = '#5c4717';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 10.5, 8.8, side * -0.08, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-
-      if (mood === 'star') {
-        ctx.fillStyle = '#2d3a1f';
-        drawMiniStar(0, 0, 5.4, 2.5);
-        ctx.fill();
-      } else {
-        const px = Math.sin(clock * 1.1) * 1.5;
-        const py = mood === 'laugh' ? -1.2 : 0.4;
-        ctx.fillStyle = '#1b2217';
-        ctx.beginPath();
-        ctx.arc(px, py, mood === 'flat' ? 3.2 : 3.9, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(px - 1.5, py - 1.6, 1.4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    // Iconic Naiwa mouth expressions
-    ctx.strokeStyle = '#5c3912';
-    ctx.lineWidth = 2.4;
-    ctx.lineCap = 'round';
-    if (mood === 'flat') {
-      // Classic deadpan flat-line meme mouth
-      ctx.beginPath();
-      ctx.moveTo(-12, -9);
-      ctx.quadraticCurveTo(0, -7.5, 12, -9);
-      ctx.stroke();
-    } else if (mood === 'laugh') {
-      // Manic wide laugh
-      ctx.fillStyle = '#b92d2d';
-      ctx.beginPath();
-      ctx.moveTo(-14, -10);
-      ctx.quadraticCurveTo(0, -12, 14, -10);
-      ctx.quadraticCurveTo(12, 4, 0, 4);
-      ctx.quadraticCurveTo(-12, 4, -14, -10);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#ff8b94';
-      ctx.beginPath();
-      ctx.ellipse(0, 0.5, 7, 3.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (mood === 'tongue') {
-      ctx.beginPath();
-      ctx.moveTo(-11, -10);
-      ctx.quadraticCurveTo(0, -7, 11, -10);
-      ctx.stroke();
-      ctx.fillStyle = '#ff6f85';
-      ctx.beginPath();
-      ctx.roundRect(-4.5, -8.5, 9, 10, [2, 2, 6, 6]);
-      ctx.fill(); ctx.stroke();
-    } else {
-      // Happy wide grin
-      ctx.beginPath();
-      ctx.moveTo(-11, -10);
-      ctx.quadraticCurveTo(0, -2, 11, -10);
-      ctx.stroke();
-    }
-
-    // Tilted Red Santa Hat with fluffy white trim & pom-pom
-    ctx.save();
-    ctx.translate(4, -39);
-    ctx.rotate(0.18);
-    ctx.fillStyle = '#df3a32';
-    ctx.strokeStyle = '#6c2419';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(-22, 4);
-    ctx.quadraticCurveTo(-4, -30, 22, -22);
-    ctx.quadraticCurveTo(14, -6, 20, 4);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // White fluff brim
-    ctx.fillStyle = '#fff9f0';
-    ctx.beginPath();
-    ctx.roundRect(-24, -2, 46, 10, 5);
-    ctx.fill(); ctx.stroke();
-    // Pom-pom
-    ctx.beginPath();
-    ctx.arc(24, -21, 6.2, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.restore();
-
-    ctx.restore();
-  }
-
   function drawMiniStar(cx, cy, outerR, innerR) {
     ctx.beginPath();
     for (let i = 0; i < 10; i++) {
@@ -553,12 +368,194 @@
     ctx.closePath();
   }
 
+  function drawSantaHat(x, y, scale, tilt = 0.22) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.scale(scale, scale);
+
+    // Rich 3D velvet red cone
+    const cone = ctx.createLinearGradient(-18, -28, 22, 6);
+    cone.addColorStop(0, '#ff5c4d');
+    cone.addColorStop(0.5, '#d62b24');
+    cone.addColorStop(1, '#8c1614');
+    ctx.fillStyle = cone;
+    ctx.beginPath();
+    ctx.moveTo(-22, 4);
+    ctx.bezierCurveTo(-18, -20, 4, -34, 24, -18);
+    ctx.bezierCurveTo(28, -12, 26, -4, 22, -6);
+    ctx.bezierCurveTo(14, -12, 16, -2, 21, 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Soft cast shadow under brim
+    ctx.fillStyle = 'rgba(85, 22, 12, 0.26)';
+    ctx.beginPath();
+    ctx.ellipse(0, 7, 23, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fluffy white brim
+    const brim = ctx.createLinearGradient(0, -3, 0, 9);
+    brim.addColorStop(0, '#ffffff');
+    brim.addColorStop(1, '#e6e0d6');
+    ctx.fillStyle = brim;
+    ctx.beginPath();
+    ctx.roundRect(-24, -2, 48, 10.5, 5.5);
+    ctx.fill();
+
+    // Fluffy pom-pom
+    const pom = ctx.createRadialGradient(25, -13, 1, 26, -11, 8);
+    pom.addColorStop(0, '#ffffff');
+    pom.addColorStop(1, '#ded7cc');
+    ctx.fillStyle = pom;
+    ctx.beginPath();
+    ctx.arc(26, -11, 7.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawHeroNaiwa(footX, footY, targetH, mood, squash) {
+    if (!spriteReady) return;
+    const aspect = naiwaImg.naturalWidth / naiwaImg.naturalHeight;
+    const dw = targetH * aspect;
+    const dh = targetH;
+
+    // Subtle belly-breathing + spring squash & stretch anchored at feet
+    const breath = Math.sin(clock * 2.5) * 0.015;
+    const sx = 1 + squash * 0.14 + breath;
+    const sy = 1 - squash * 0.11 - breath * 0.7;
+    const jumpY = Math.max(0, squash) * 16;
+    const laughTilt = mood === 'laugh' ? Math.sin(clock * 19) * 0.045 : Math.sin(clock * 1.5) * 0.018;
+
+    // Ground contact shadow
+    ctx.save();
+    const shScale = Math.max(0.65, 1 - jumpY * 0.012);
+    const sh = ctx.createRadialGradient(footX, footY + 2, 2, footX, footY + 2, dw * 0.56 * shScale);
+    sh.addColorStop(0, 'rgba(6, 8, 22, 0.58)');
+    sh.addColorStop(1, 'rgba(6, 8, 22, 0)');
+    ctx.fillStyle = sh;
+    ctx.beginPath();
+    ctx.ellipse(footX, footY + 2, dw * 0.56 * shScale, dw * 0.14 * shScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Warm festive rim aura behind 3D Naiwa
+    ctx.save();
+    const aura = ctx.createRadialGradient(footX, footY - dh * 0.48, dw * 0.1, footX, footY - dh * 0.48, dh * 0.62);
+    aura.addColorStop(0, 'rgba(255, 224, 108, 0.30)');
+    aura.addColorStop(1, 'rgba(255, 224, 108, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(footX, footY - dh * 0.48, dh * 0.62, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(footX, footY - jumpY);
+    ctx.rotate(laughTilt);
+    ctx.scale(sx, sy);
+
+    // Draw exact 3D Naiwa cutout anchored at bottom center
+    const ox = -dw * 0.5, oy = -dh;
+    ctx.drawImage(naiwaImg, ox, oy, dw, dh);
+
+    // Calibrated normalized anchor points matching the exact cutout
+    const eyeX = ox + dw * 0.415;
+    const eyeY = oy + dh * 0.070;
+    const farEyeX = ox + dw * 0.268;
+    const farEyeY = oy + dh * 0.072;
+    const mouthX = ox + dw * 0.295;
+    const mouthY = oy + dh * 0.116;
+
+    // Periodic natural blink in classic mode
+    const isBlink = mood === 'classic' && Math.sin(clock * 1.45) > 0.985;
+    if (isBlink) {
+      ctx.fillStyle = '#f8cb3c';
+      ctx.beginPath();
+      ctx.ellipse(eyeX, eyeY, dw * 0.068, dh * 0.032, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#6c4d10';
+      ctx.lineWidth = Math.max(1.4, dw * 0.015);
+      ctx.beginPath();
+      ctx.moveTo(eyeX - dw * 0.048, eyeY);
+      ctx.lineTo(eyeX + dw * 0.048, eyeY);
+      ctx.stroke();
+    }
+
+    if (mood === 'laugh') {
+      // Goofy wide laughing mouth overlay right over the slit mouth
+      ctx.fillStyle = '#9e2226';
+      ctx.strokeStyle = '#4f220e';
+      ctx.lineWidth = Math.max(1.2, dw * 0.012);
+      ctx.beginPath();
+      ctx.ellipse(mouthX + dw * 0.015, mouthY + dh * 0.010, dw * 0.075, dh * 0.022 + Math.abs(Math.sin(clock * 22)) * dh * 0.008, -0.08, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff8596';
+      ctx.beginPath();
+      ctx.ellipse(mouthX + dw * 0.012, mouthY + dh * 0.020, dw * 0.040, dh * 0.009, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Rosy laugh cheek
+      ctx.fillStyle = 'rgba(255, 110, 95, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(eyeX + dw * 0.05, eyeY + dh * 0.045, dw * 0.055, dh * 0.016, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (mood === 'star') {
+      ctx.save();
+      ctx.fillStyle = '#fff59d';
+      ctx.shadowColor = '#ffd84d';
+      ctx.shadowBlur = 10;
+      const sr = dw * 0.058 * (1 + 0.15 * Math.sin(clock * 8));
+      drawMiniStar(eyeX, eyeY, sr, sr * 0.42);
+      ctx.fill();
+      ctx.restore();
+    } else if (mood === 'cool') {
+      // Sleek dark meme sunglasses across both 3/4-profile eyes
+      ctx.save();
+      ctx.fillStyle = '#14151c';
+      ctx.strokeStyle = '#3b3e4f';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(farEyeX - dw * 0.032, farEyeY - dh * 0.018, dw * 0.095, dh * 0.034, 3);
+      ctx.roundRect(eyeX - dw * 0.075, eyeY - dh * 0.020, dw * 0.155, dh * 0.038, 4);
+      ctx.fill(); ctx.stroke();
+      // Bridge & temple
+      ctx.strokeStyle = '#14151c';
+      ctx.lineWidth = Math.max(2, dw * 0.02);
+      ctx.beginPath();
+      ctx.moveTo(farEyeX + dw * 0.05, farEyeY - dh * 0.004);
+      ctx.lineTo(eyeX - dw * 0.06, eyeY - dh * 0.004);
+      ctx.moveTo(eyeX + dw * 0.07, eyeY - dh * 0.006);
+      ctx.lineTo(ox + dw * 0.65, oy + dh * 0.068);
+      ctx.stroke();
+      // White glare slash
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = Math.max(1.4, dw * 0.013);
+      ctx.beginPath();
+      ctx.moveTo(eyeX - dw * 0.035, eyeY + dh * 0.010);
+      ctx.lineTo(eyeX + dw * 0.005, eyeY - dh * 0.012);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Tilted 3D velvety Santa hat on top of the small domed yellow head
+    const hatX = ox + dw * 0.46;
+    const hatY = oy + dh * 0.024;
+    const hatScale = (dw / 98) * 0.92;
+    const hatTilt = 0.28 + Math.sin(clock * 3.2) * 0.03 - bounce * 0.14;
+    drawSantaHat(hatX, hatY, hatScale, hatTilt);
+
+    ctx.restore();
+
+    heroBox = { x: footX, y: footY - dh * 0.5, w: dw, h: dh };
+  }
+
   function drawGiftBox(x, y, s, bodyCol, ribCol) {
     ctx.save();
     ctx.translate(x, y);
     ctx.fillStyle = bodyCol;
-    ctx.strokeStyle = 'rgba(40,20,20,.55)';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(30,15,20,.55)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.roundRect(-s / 2, -s * 0.45, s, s * 0.9, 4);
     ctx.fill(); ctx.stroke();
@@ -574,10 +571,9 @@
     clock += dt;
     if (!dragging) {
       angle += spinVel * dt;
-      spinVel += (0.28 - spinVel) * Math.min(1, dt * 2.2);
+      spinVel += (0.26 - spinVel) * Math.min(1, dt * 2.2);
     }
-    // Spring physics for Naiwa duang bounce
-    const force = -160 * bounce - 11 * bounceVel;
+    const force = -155 * bounce - 10.5 * bounceVel;
     bounceVel += force * dt;
     bounce += bounceVel * dt;
 
@@ -589,13 +585,13 @@
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle moon/twilight aura
-    const treeH = Math.min(H * 0.50, W * 0.92, 430);
-    const unit = treeH / 3.9;
-    const cx = W * 0.5;
-    const baseY = H * 0.77;
+    const treeH = Math.min(H * 0.52, W * 0.94, 445);
+    const unit = treeH / 3.92;
+    const isNarrow = W < 540;
+    const cx = isNarrow ? W * 0.44 : W * 0.47;
+    const baseY = H * 0.785;
 
-    const bgGlow = ctx.createRadialGradient(cx, baseY - treeH * 0.45, 10, cx, baseY - treeH * 0.45, treeH * 0.95);
+    const bgGlow = ctx.createRadialGradient(cx, baseY - treeH * 0.46, 10, cx, baseY - treeH * 0.46, treeH * 0.95);
     bgGlow.addColorStop(0, theme.ground);
     bgGlow.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = bgGlow;
@@ -603,9 +599,9 @@
 
     // Snow ground ellipse
     ctx.save();
-    ctx.fillStyle = 'rgba(235, 242, 255, 0.12)';
+    ctx.fillStyle = 'rgba(236, 243, 255, 0.13)';
     ctx.beginPath();
-    ctx.ellipse(cx, baseY + 12, unit * 2.15, unit * 0.36, 0, 0, Math.PI * 2);
+    ctx.ellipse(W * 0.5, baseY + 12, Math.max(unit * 2.35, W * 0.36), unit * 0.38, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
@@ -617,14 +613,13 @@
       return { x: cx + rx * unit * depth, y: baseY - (y + rz * 0.08) * unit * depth, z: rz, d: depth };
     };
 
-    // Glowing spiral ribbon (back pass)
     const drawRibbon = (front) => {
       ctx.save();
       ctx.lineWidth = Math.max(2, unit * 0.036);
       ctx.strokeStyle = theme.ribbon;
       ctx.shadowColor = theme.glow;
       ctx.shadowBlur = 12;
-      ctx.globalAlpha = front ? 0.85 : 0.32;
+      ctx.globalAlpha = front ? 0.86 : 0.30;
       ctx.beginPath();
       let pen = false;
       for (const p of ribbonPts) {
@@ -639,11 +634,10 @@
     };
     drawRibbon(false);
 
-    // Tree particles
     for (const p of treePoints) {
       const q = project(p.x, p.y, p.z);
       const twinkle = 0.62 + 0.38 * Math.sin(clock * 2.4 + p.phase);
-      const alpha = (q.z > 0 ? 0.92 : 0.45) * twinkle;
+      const alpha = (q.z > 0 ? 0.92 : 0.44) * twinkle;
       const sz = p.size * q.d * (unit / 95);
       ctx.fillStyle = theme.leaf[p.ci];
       ctx.globalAlpha = alpha;
@@ -658,36 +652,22 @@
     ctx.globalAlpha = 1;
     drawRibbon(true);
 
-    // 3D hanging ornaments (mini Naiwa faces & glowing baubles)
+    // 3D hanging ornaments (REAL mini 3D Naiwa sprites swaying gently + glowing baubles)
     const sortedOrns = miniOrnaments
       .map(o => ({ ...o, q: project(o.x, o.y, o.z) }))
       .sort((a, b) => a.q.z - b.q.z);
     for (const o of sortedOrns) {
       ctx.save();
-      ctx.globalAlpha = o.q.z > -0.2 ? 0.96 : 0.52;
-      if (o.kind === 'naiwa') {
-        const r = Math.max(8, 12 * o.q.d * (unit / 100));
-        ctx.fillStyle = '#ffe047';
-        ctx.strokeStyle = '#6c4912';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(o.q.x, o.q.y, r, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#c4f0a2';
-        ctx.beginPath();
-        ctx.arc(o.q.x - r * 0.34, o.q.y - r * 0.14, r * 0.28, 0, Math.PI * 2);
-        ctx.arc(o.q.x + r * 0.34, o.q.y - r * 0.14, r * 0.28, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#1b2217';
-        ctx.beginPath();
-        ctx.arc(o.q.x - r * 0.34, o.q.y - r * 0.14, r * 0.12, 0, Math.PI * 2);
-        ctx.arc(o.q.x + r * 0.34, o.q.y - r * 0.14, r * 0.12, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#5c3912';
-        ctx.beginPath();
-        ctx.moveTo(o.q.x - r * 0.32, o.q.y + r * 0.32);
-        ctx.lineTo(o.q.x + r * 0.32, o.q.y + r * 0.32);
-        ctx.stroke();
+      ctx.globalAlpha = o.q.z > -0.2 ? 0.96 : 0.48;
+      if (o.kind === 'naiwa' && spriteReady) {
+        const mh = Math.max(22, 34 * o.q.d * (unit / 100));
+        const mw = mh * (naiwaImg.naturalWidth / naiwaImg.naturalHeight);
+        ctx.translate(o.q.x, o.q.y);
+        ctx.rotate(Math.sin(clock * 2.2 + o.sway) * 0.12);
+        ctx.strokeStyle = 'rgba(255, 232, 160, 0.7)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, -mh * 0.62); ctx.lineTo(0, -mh * 0.45); ctx.stroke();
+        ctx.drawImage(naiwaImg, -mw / 2, -mh * 0.48, mw, mh);
       } else {
         const r = Math.max(4.5, 6.5 * o.q.d * (unit / 100));
         ctx.fillStyle = o.color;
@@ -700,8 +680,8 @@
       ctx.restore();
     }
 
-    // Glowing Tree Topper Star + Mini Topper Naiwa
-    const top = project(0, 4.02, 0);
+    // Glowing Tree Topper Star
+    const top = project(0, 4.05, 0);
     topperBox = { x: top.x, y: top.y, r: Math.max(28, unit * 0.34) };
     ctx.save();
     ctx.translate(top.x, top.y);
@@ -719,17 +699,17 @@
     ctx.fill();
     ctx.restore();
 
-    // Gifts & Hero Interactive Naiwa at the base of the tree
-    const heroScale = Math.max(0.62, Math.min(1.05, unit / 102));
-    const heroX = cx + unit * 0.88;
-    const heroY = baseY - 12 * heroScale + Math.sin(clock * 2.6) * 2.5 - Math.max(0, bounce) * 18;
-    heroBox = { x: heroX, y: heroY, r: 54 * heroScale };
+    // Gifts on the left & Hero exact 3D Naiwa standing proudly on the right!
+    const gs = Math.max(0.66, Math.min(1.05, unit / 100));
+    drawGiftBox(cx - unit * 0.78, baseY + 2, 34 * gs, '#df443c', '#ffe27a');
+    drawGiftBox(cx - unit * 0.42, baseY + 9, 26 * gs, '#4998e8', '#fff5de');
 
-    drawGiftBox(cx - unit * 0.72, baseY + 2, 34 * heroScale, '#df443c', '#ffe27a');
-    drawGiftBox(cx - unit * 0.36, baseY + 8, 26 * heroScale, '#4998e8', '#fff5de');
-    drawNaiwa(heroX, heroY, heroScale, MOODS[moodIndex], bounce, true);
+    const heroH = Math.max(122, Math.min(220, treeH * 0.46));
+    const heroFootX = isNarrow ? Math.min(W - heroH * 0.34, cx + unit * 1.15) : cx + unit * 1.32;
+    const heroFootY = baseY + 14;
+    drawHeroNaiwa(heroFootX, heroFootY, heroH, MOODS[moodIndex], bounce);
 
-    // Falling snowflakes
+    // Falling snowflakes (softly drifting across both tree & Naiwa)
     ctx.fillStyle = '#ffffff';
     for (const s of snowflakes) {
       s.y += s.vy * dt;
@@ -772,8 +752,8 @@
   }
 
   function pokeNaiwa(px = heroBox.x, py = heroBox.y) {
-    bounceVel = 8.2;
-    spinVel = 1.5;
+    bounceVel = 8.4;
+    spinVel = 1.45;
     moodIndex = (moodIndex + 1) % MOODS.length;
     spawnBurst(px, py, 28);
     showBubble(QUOTES[quoteCursor % QUOTES.length]);
@@ -781,7 +761,7 @@
     playChime();
   }
 
-  // Synthesized Jingle Bells music box (zero audio file bloat)
+  // Synthesized Jingle Bells music box (zero MP3 bloat)
   let audioCtx = null, musicOn = false, musicTimer = null, noteStep = 0;
   const NOTES = [
     659.25,659.25,659.25,0, 659.25,659.25,659.25,0,
@@ -835,7 +815,6 @@
     }
   }
 
-  // Pointer drag & tap
   canvas.addEventListener('pointerdown', e => {
     dragging = true; dragMoved = false; lastX = e.clientX;
     canvas.setPointerCapture(e.pointerId);
@@ -852,14 +831,10 @@
     if (!dragging) return;
     dragging = false;
     if (!dragMoved && e.type === 'pointerup') {
-      const distHero = Math.hypot(e.clientX - heroBox.x, e.clientY - heroBox.y);
-      const distTop = Math.hypot(e.clientX - topperBox.x, e.clientY - topperBox.y);
-      if (distHero < heroBox.r * 1.45 || distTop < topperBox.r * 1.5) {
-        pokeNaiwa(e.clientX, e.clientY);
-      } else {
-        spawnBurst(e.clientX, e.clientY, 16);
-        bounceVel = 4.5;
-      }
+      const hitHero = Math.abs(e.clientX - heroBox.x) < heroBox.w * 0.72 && Math.abs(e.clientY - heroBox.y) < heroBox.h * 0.62;
+      const hitTop = Math.hypot(e.clientX - topperBox.x, e.clientY - topperBox.y) < topperBox.r * 1.5;
+      if (hitHero || hitTop) pokeNaiwa(e.clientX, e.clientY);
+      else { spawnBurst(e.clientX, e.clientY, 16); bounceVel = 4.6; }
     }
   };
   canvas.addEventListener('pointerup', endDrag);
@@ -877,9 +852,9 @@
   $('poke-btn').onclick = () => pokeNaiwa();
   $('mood-btn').onclick = () => {
     moodIndex = (moodIndex + 1) % MOODS.length;
-    bounceVel = 6;
+    bounceVel = 6.2;
     spawnBurst(heroBox.x, heroBox.y, 18);
-    showBubble('切换表情：' + MOOD_LABELS[MOODS[moodIndex]]);
+    showBubble('切换模式：' + MOOD_LABELS[MOODS[moodIndex]]);
   };
   $('theme-cycle-btn').onclick = () => {
     state.theme = THEME_KEYS[(THEME_KEYS.indexOf(state.theme) + 1) % THEME_KEYS.length];
@@ -906,7 +881,7 @@
   }
   $('btn-save').onclick = () => {
     state.title = $('in-title').value.trim() || '奶蛙的冬日圣诞树';
-    state.wish = $('in-wish').value.trim() || '圣诞快乐！戳一戳树下的奶蛙，解锁今日份抽象好运与祝福';
+    state.wish = $('in-wish').value.trim() || '圣诞快乐！戳一戳摸肚子的奶蛙，解锁今日份抽象好运与祝福';
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     syncUI();
     $('sheet-mask').classList.remove('open');

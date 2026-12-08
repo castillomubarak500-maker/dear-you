@@ -96,9 +96,11 @@ body[data-scene=tree]{background:#040306}
 }
 
 .letter-content,.cover-copy h2{font-family:LetterHand,"Kaiti SC","STKaiti",cursive}
+.top-link{display:inline-flex;align-items:center;font-size:12px;padding:8px 10px;min-height:44px;color:var(--muted);text-decoration:none;white-space:nowrap}.gift-mode .top-link,.preview-mode .top-link{display:none}
+@media(max-width:767px){.top-link{font-size:11px;padding:8px 6px}}
 </style></head>
 <body data-scene="tree">
-<header class="masthead"><span class="wordmark">冬日来信</span><div class="top-actions"><button id="replay-btn">重播</button><button id="pause-btn" aria-pressed="false">暂停</button><button id="photos-btn" hidden>照片</button><button id="sound-btn" aria-pressed="false">声音</button><button id="preview-btn">预览</button><button id="exit-preview" hidden>返回编辑</button><button id="clear-screen-btn" aria-pressed="false" title="隐藏操作界面，电脑按 Esc，手机轻点屏幕恢复">清屏</button></div></header>
+<header class="masthead"><span class="wordmark">冬日来信</span><div class="top-actions"><button id="replay-btn">重播</button><button id="pause-btn" aria-pressed="false">暂停</button><button id="photos-btn" hidden>照片</button><button id="sound-btn" aria-pressed="false">声音</button><button id="preview-btn">预览</button><button id="exit-preview" hidden>返回编辑</button><button id="clear-screen-btn" aria-pressed="false" title="隐藏操作界面，电脑按 Esc，手机轻点屏幕恢复">清屏</button><a id="naiwa-link" class="top-link" href="./naiwa.html">奶蛙树</a></div></header>
 <main class="exhibition">
   <section id="envelope-scene" class="envelope-scene" aria-label="火漆信封" hidden><canvas aria-hidden="true"></canvas><button id="seal-open" aria-label="点一下火漆，拆开这封信" disabled></button><p id="envelope-hint" role="status">正在取信…</p></section><div id="gift-transition" class="gift-transition" aria-hidden="true" hidden></div>
   <section id="tree-scene" class="tree-scene" aria-label="圣诞树"><canvas id="tree-canvas" tabindex="0" role="img" aria-label="粒子圣诞树，可拖动旋转，方向键也可旋转"></canvas><button id="begin-btn" class="begin-btn">打开</button><div id="tree-letter" class="tree-letter" aria-hidden="true"><h1>Christmas Wishes</h1><p id="tree-to" class="tree-to"></p><p id="tree-message" class="tree-message"></p><p id="tree-sign" class="tree-sign"></p></div></section>
