@@ -1,5 +1,5 @@
-const CACHE = 'dear-you-v20261212b';
-const IMMUTABLE_RE = /@cdn-20261212b\/|\/assets\/(js|fonts|art|naiwa)\//;
+const CACHE = 'dear-you-v20261212c';
+const IMMUTABLE_RE = /@cdn-20261212c\/|\/assets\/(js|fonts|art|naiwa)\//;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
